@@ -1,6 +1,7 @@
 "use client";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay } from "swiper/modules";
+import Image from "next/image";
 
 const heroData = [
   {
@@ -23,10 +24,8 @@ const heroData = [
 export default function Home() {
   return (
     <div className="flex-1">
-      <section
-        id="hero"
-        className="h-[calc(70dvh-80px)] md:h-[calc(100dvh-80px)] relative"
-      >
+      {/* HERO SECTION */}
+      <section className="h-[calc(70dvh-80px)] md:h-[calc(100dvh-80px)] relative">
         {/* swiper */}
         <Swiper
           className="mySwiper !w-full !h-full"
@@ -72,6 +71,87 @@ export default function Home() {
         <p className="z-30 capitalize absolute bottom-4 left-4 text-xs breakpoint-500:text-base md:text-xl text-ayda-white font-medium">
           Ayda ivf center
         </p>
+      </section>
+
+      {/* WELCOME SECTION */}
+      <section className="py-7 md:py-14">
+        <div className="container flex gap-4 items-center">
+          {/* left */}
+          <div className="flex-1 flex items-center justify-center">
+            <div
+              style={{
+                background:
+                  "radial-gradient(circle at center, rgba(30, 170, 207, 1), rgba(240, 143, 178, 1) 45%, rgba(250, 250, 250, 0) 65%)",
+              }}
+              className="w-[90%] aspect-square relative"
+            >
+              <Image
+                style={{ filter: "drop-shadow(0px 4px 4px black)" }}
+                fill
+                src="/images/ayda-ceo.png"
+                alt="ayda-ceo"
+                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                priority
+                className="w-full h-full object-contain rounded-br-[37%] rounded-bl-[37%]"
+              />
+            </div>
+          </div>
+
+          {/* right */}
+          <div className="flex-1">
+            <p className="text-sm md:text-base text-ayda-pink-dark uppercase text-center font-medium">
+              Ayda-ivf website
+            </p>
+            <p className="text-ayda-black capitalize text-2xl md:text-3xl font-medium tracking-wide text-center mb-2">
+              welcome
+            </p>
+            <div className="text-sm md:text-base text-ayda-gray-dark">
+              Our clinic, located in the center of Nicosia, the capital of
+              Northern Cyprus, is part of Elite Hospital and has been working
+              tirelessly for years to help you achieve pregnancy. We are here to
+              help all individuals who apply to our clinic with the desire to
+              have a child, to the extent that science allows, with many
+              techniques and methods, and with our most modern, innovative and
+              state-of-the-art infrastructure . I first started my 8-year
+              professional life in IVF in Wiesbaden, Germany. For me, continuing
+              my profession within the framework of ethical rules has always
+              been above all else since the day I first took IVF. I understood
+              how sacred and meaningful my profession was from the first day I
+              transferred my first patient and shared her joy of pregnancy. It
+              is a great responsibility for the person in front of you to trust
+              you and choose you, and it requires dedication and work. You
+              embark on a meaningful and important journey with the patient .
+              You laugh and cry together. Your patient is stressed; you are the
+              one who will provide the most beautiful and most accurate
+              consolation. Your patient is anxious; you are the one who is by
+              her side and understands her. Your patient has gone through all
+              these processes and the pregnancy test day has come; you are the
+              one who will share this great excitement with her. You will share
+              her biggest and most important secret and hope . That is why it is
+              very important to be sincere, truthful and honest with your
+              patient . At the end of the day, the beautiful results of mutual
+              efforts, being able to give our patients eternal happiness by
+              giving them children, the prayers and thanks they read to you
+              every time they look at their children are priceless feelings.
+              When a person shares all these feelings, they draw the right path
+              for their patients to get pregnant and steps are taken to achieve
+              success with mutual understanding and effort. Here lies the answer
+              to the question my patients have been asking for years, 'How can
+              you be so successful and positive?' We receive our energy from you
+              and give it back to you. I can't thank enough each and every
+              individual who chooses us for believing and trusting us and
+              walking together on this path . If you haven't met us yet and want
+              to embark on the IVF journey, let's take this step together. Let's
+              take you one step further to become a family.
+            </div>
+            <p className="text-ayda-black capitalize text-xl md:text-2xl font-medium text-right mt-3">
+              Tanyel felek, ms
+            </p>
+            <p className="text-sm md:text-base text-ayda-pink-dark capitalize text-right font-medium">
+              Ayda ivf team director & embryology laboratory manager
+            </p>
+          </div>
+        </div>
       </section>
     </div>
   );
