@@ -1,7 +1,10 @@
 "use client";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay } from "swiper/modules";
+import { motion } from "framer-motion";
 import Image from "next/image";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faCheck } from "@fortawesome/free-solid-svg-icons";
 
 const heroData = [
   {
@@ -18,6 +21,49 @@ const heroData = [
   },
   {
     image: "/images/hero-5.jpg",
+  },
+];
+
+const treatments = [
+  {
+    name: "In vitro fertilization (IVF)-ICSI",
+    href: "#",
+  },
+  {
+    name: "Embryo Genetic Screening (NGS, Single Gene)",
+    href: "#",
+  },
+  {
+    name: "Egg Donation",
+    href: "#",
+  },
+  {
+    name: "Sex Selection (PGD)",
+    href: "#",
+  },
+  {
+    name: "Sperm Donation",
+    href: "#",
+  },
+  {
+    name: "Egg Freezing",
+    href: "#",
+  },
+  {
+    name: "Embryo Donation",
+    href: "#",
+  },
+  {
+    name: "Surrogacy",
+    href: "#",
+  },
+  {
+    name: "Ovarian & Endometrial PRP",
+    href: "#",
+  },
+  {
+    name: "Embryo Genetic Screening (PGD)",
+    href: "#",
   },
 ];
 
@@ -75,15 +121,15 @@ export default function Home() {
 
       {/* WELCOME SECTION */}
       <section className="py-7 md:py-14">
-        <div className="container flex gap-4 items-center">
+        <div className="container flex flex-col lg:flex-row gap-8 lg:gap-4 lg:items-center">
           {/* left */}
-          <div className="flex-1 flex items-center justify-center">
+          <div className="lg:flex-[0.4] flex items-center justify-center">
             <div
               style={{
                 background:
                   "radial-gradient(circle at center, rgba(30, 170, 207, 1), rgba(240, 143, 178, 1) 45%, rgba(250, 250, 250, 0) 65%)",
               }}
-              className="w-[90%] aspect-square relative"
+              className="w-full max-w-[400px] lg:max-w-none aspect-square relative"
             >
               <Image
                 style={{ filter: "drop-shadow(0px 4px 4px black)" }}
@@ -98,7 +144,7 @@ export default function Home() {
           </div>
 
           {/* right */}
-          <div className="flex-1">
+          <div className="lg:flex-[0.6]">
             <p className="text-sm md:text-base text-ayda-pink-dark uppercase text-center font-medium">
               Ayda-ivf website
             </p>
@@ -152,6 +198,77 @@ export default function Home() {
             </p>
           </div>
         </div>
+      </section>
+
+      {/* HOME TREATMENT SECTION */}
+      <section className="py-7 md:py-14">
+        <div
+          style={{
+            backgroundImage:
+              "linear-gradient(90deg, rgba(255, 255, 255, 0.68), rgba(255, 255, 255, 0.68)), url('/images/logoonly.svg')",
+            backgroundRepeat: "no-repeat",
+            backgroundPosition: "center",
+            backgroundSize: "auto 80%",
+          }}
+          className="container flex flex-col items-center"
+        >
+          <p className="text-sm md:text-base text-ayda-pink-dark uppercase text-center font-medium">
+            most frequently preferred
+          </p>
+          <p className="text-ayda-black capitalize text-2xl md:text-3xl font-medium tracking-wide text-center mb-2">
+            our treatment method
+          </p>
+          <div className="text-sm md:text-base text-ayda-gray-dark text-center">
+            Before you visit Ayda IVF Team, be sure to take a look at our
+            treatment methods that we have prepared especially for you, with
+            every detail carefully considered, so that you can have more
+            detailed information about your treatment. Here, you will have the
+            opportunity to examine your suitable treatment more closely and get
+            detailed information. After reviewing our treatments, please
+            remember that we are just a phone call away for any questions you
+            may have. We look forward to meeting you and providing you with
+            professional assistance so that you can have a healthy baby.
+          </div>
+
+          <div className="flex gap-4 justify-center items-center flex-wrap max-w-[700px] mx-auto mt-6">
+            {treatments.map((treatment, idx: number) => (
+              <div
+                key={idx}
+                className="text-xs md:text-sm text-ayda-gray-dark font-medium flex gap-1 items-center"
+              >
+                <FontAwesomeIcon
+                  icon={faCheck}
+                  className="text-ayda-pink-dark"
+                />
+                <p className="text-center hover:text-ayda-pink-dark transition-colors duration-300 ease-in cursor-pointer">
+                  {treatment.name}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          <motion.button
+            whileTap={{ scale: 0.9 }}
+            className="bg-ayda-pink-dark px-5 md:px-8 py-2 md:py-4 rounded-full cursor-pointer hover:bg-ayda-blue transition-colors duration-300 ease-in mt-4 md:mt-6 flex items-center justify-center"
+          >
+            <span className="text-sm md:text-base text-ayda-white capitalize font-medium">
+              Contact Us
+            </span>
+          </motion.button>
+        </div>
+      </section>
+
+      {/* HOME SHOWCASE SECTION */}
+      <section className="py-7 md:py-14">
+        <div
+          style={{
+            backgroundImage: `url('/images/showcase.png')`,
+            backgroundRepeat: "no-repeat",
+            backgroundPosition: "center",
+            backgroundSize: "cover",
+          }}
+          className="w-full aspect-[16/11] md:aspect-[16/6]"
+        />
       </section>
     </div>
   );

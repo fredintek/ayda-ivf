@@ -1,32 +1,61 @@
 import { Link } from "@/i18n/navigation";
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 
 type Props = {
   name: string;
   slug?: string;
   subpage?: any[];
-  openMobileAccordion?: string;
-  setOpenMobileAccordion?: React.Dispatch<React.SetStateAction<string>>;
+  openNestedNavLink?: string;
+  setOpenNestedNavLink?: React.Dispatch<React.SetStateAction<string>>;
+  set?: React.Dispatch<React.SetStateAction<string>>;
 };
 
 const NavLink = ({
   name,
   slug,
   subpage,
-  setOpenMobileAccordion,
-  openMobileAccordion,
+  setOpenNestedNavLink,
+  openNestedNavLink,
 }: Props) => {
-  const isMobileLinkOpen = openMobileAccordion === name;
+  const isNavLinkOpen = openNestedNavLink === name;
+  const navLabel = useRef<HTMLParagraphElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (ev: MouseEvent) => {
+      if (navLabel.current && !navLabel.current.contains(ev.target as Node)) {
+        setOpenNestedNavLink && setOpenNestedNavLink("");
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
   return (
     <>
       {subpage && subpage.length > 0 ? (
         <>
           {/* desktop */}
-          <div className="hidden md:block cursor-pointer relative group">
-            <p className="hover:text-ayda-pink-dark transition-colors duration-300 ease-in w-fit">
+          <div
+            ref={navLabel}
+            className="hidden md:block cursor-pointer relative group z-30"
+          >
+            <p
+              onClick={() =>
+                setOpenNestedNavLink &&
+                setOpenNestedNavLink(isNavLinkOpen ? "" : name)
+              }
+              className="hover:text-ayda-pink-dark transition-colors duration-300 ease-in w-fit"
+            >
               {name}
             </p>
-            <div className="opacity-0 invisible group-hover:opacity-100 group-hover:visible absolute top-[100%] bg-gray-200 rounded-md flex flex-col w-fit min-w-[200px] max-w-[400px] transition-opacity duration-300 ease-in">
+            <div
+              className={`${
+                isNavLinkOpen ? "opacity-100 visible" : "opacity-0 invisible"
+              } absolute top-[100%] bg-gray-200 rounded-md flex flex-col w-fit min-w-[200px] max-w-[400px] transition-opacity duration-300 ease-in`}
+            >
               {subpage.map((page, idx: number) => (
                 <Link
                   className="px-2 py-3 hover:bg-ayda-pink-dark hover:text-ayda-white transition-colors duration-300 ease-in rounded-md w-full"
@@ -40,11 +69,11 @@ const NavLink = ({
           </div>
 
           {/* mobile */}
-          <div className="block md:hidden">
+          <div ref={navLabel} className="block md:hidden">
             <p
               onClick={() =>
-                setOpenMobileAccordion &&
-                setOpenMobileAccordion(isMobileLinkOpen ? "" : name)
+                setOpenNestedNavLink &&
+                setOpenNestedNavLink(isNavLinkOpen ? "" : name)
               }
               className="hover:text-ayda-pink-dark transition-colors duration-300 ease-in w-fit"
             >
@@ -52,7 +81,7 @@ const NavLink = ({
             </p>
             <div
               className={`${
-                isMobileLinkOpen ? "max-h-[900px] opacity-100" : "opacity-0 h-0"
+                isNavLinkOpen ? "max-h-[900px] opacity-100" : "opacity-0 h-0"
               } bg-gray-200 overflow-hidden rounded-md flex flex-col transition-all duration-300 ease-in`}
             >
               {subpage.map((page, idx: number) => (

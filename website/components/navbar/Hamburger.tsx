@@ -6,7 +6,7 @@ type Props = {
   data: {
     isNavOpen: boolean;
     setIsNavOpen: React.Dispatch<React.SetStateAction<boolean>>;
-    setOpenMobileAccordion: React.Dispatch<React.SetStateAction<string>>;
+    setOpenNestedNavLink: React.Dispatch<React.SetStateAction<string>>;
   };
 };
 
@@ -17,7 +17,7 @@ const Hamburger = forwardRef<HTMLDivElement, Props>(({ data }: Props, ref) => {
       whileTap={{ scale: 0.9 }}
       onClick={() => {
         data.setIsNavOpen(!data.isNavOpen);
-        data.setOpenMobileAccordion("");
+        data.setOpenNestedNavLink("");
       }}
       className="flex md:hidden flex-col gap-[6px] w-fit cursor-pointer ml-6"
     >

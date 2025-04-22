@@ -17,7 +17,7 @@ const Navbar = (props: Props) => {
   const [isNavOpen, setIsNavOpen] = useState<boolean>(false);
   const mobileNavRef = useRef<HTMLDivElement>(null);
   const hamburgerRef = useRef<HTMLDivElement>(null);
-  const [openMobileAccordion, setOpenMobileAccordion] = useState<string>("");
+  const [openNestedNavLink, setOpenNestedNavLink] = useState<string>("");
 
   useEffect(() => {
     const handleScroll = () => {
@@ -30,7 +30,7 @@ const Navbar = (props: Props) => {
 
   return (
     <nav
-      className={`sticky top-0 shadow-md bg-white/50 backdrop-blur-[30px] h-[80px] z-50 ${
+      className={`sticky top-0 shadow-md bg-white/60 backdrop-blur-[30px] h-[80px] z-50 ${
         scrolled ? "border-b-2 border-ayda-pink-light" : ""
       }`}
     >
@@ -57,6 +57,8 @@ const Navbar = (props: Props) => {
                 name={link.name}
                 slug={link.slug}
                 subpage={link.subpage}
+                openNestedNavLink={openNestedNavLink}
+                setOpenNestedNavLink={setOpenNestedNavLink}
               />
             ))}
           </ul>
@@ -77,7 +79,7 @@ const Navbar = (props: Props) => {
           {/* hamburger */}
           <Hamburger
             ref={hamburgerRef}
-            data={{ isNavOpen, setIsNavOpen, setOpenMobileAccordion }}
+            data={{ isNavOpen, setIsNavOpen, setOpenNestedNavLink }}
           />
         </div>
       </div>
@@ -87,7 +89,7 @@ const Navbar = (props: Props) => {
         ref={mobileNavRef}
         className={`z-50 bg-white absolute top-[80px] left-0 w-full min-h-[calc(100dvh-80px)] transition-transform duration-300 ease-in ${
           isNavOpen ? "translate-x-0" : "-translate-x-full"
-        } flex flex-col pb-4`}
+        } flex flex-col py-4`}
       >
         <ul className="container flex flex-col gap-3 text-ayda-black capitalize">
           {navLinks.map((link: navLinksType, idx: number) => (
@@ -96,8 +98,8 @@ const Navbar = (props: Props) => {
               name={link.name}
               slug={link.slug}
               subpage={link.subpage}
-              openMobileAccordion={openMobileAccordion}
-              setOpenMobileAccordion={setOpenMobileAccordion}
+              openNestedNavLink={openNestedNavLink}
+              setOpenNestedNavLink={setOpenNestedNavLink}
             />
           ))}
         </ul>
