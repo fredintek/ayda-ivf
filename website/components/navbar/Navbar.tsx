@@ -8,6 +8,7 @@ import NavLink from "./NavLink";
 import Hamburger from "./Hamburger";
 import { motion } from "framer-motion";
 import { Link } from "@/i18n/navigation";
+import LanguageSwitcher from "./LanguageSwitcher";
 
 type Props = {};
 
@@ -29,7 +30,7 @@ const Navbar = (props: Props) => {
 
   return (
     <nav
-      className={`sticky top-0 shadow-md bg-white backdrop-blur-[30px] h-[80px] z-50 ${
+      className={`sticky top-0 shadow-md bg-white/50 backdrop-blur-[30px] h-[80px] z-50 ${
         scrolled ? "border-b-2 border-ayda-pink-light" : ""
       }`}
     >
@@ -65,13 +66,20 @@ const Navbar = (props: Props) => {
               className="text-white text-sm md:text-lg"
             />
           </div>
+          {/* language switcher */}
+          <LanguageSwitcher />
         </div>
 
-        {/* hamburger */}
-        <Hamburger
-          ref={hamburgerRef}
-          data={{ isNavOpen, setIsNavOpen, setOpenMobileAccordion }}
-        />
+        <div className="md:hidden flex items-center gap-1">
+          {/* language switcher */}
+          <LanguageSwitcher />
+
+          {/* hamburger */}
+          <Hamburger
+            ref={hamburgerRef}
+            data={{ isNavOpen, setIsNavOpen, setOpenMobileAccordion }}
+          />
+        </div>
       </div>
 
       {/* mobile version */}

@@ -19,6 +19,7 @@ module.exports = {
       },
       screens: {
         "breakpoint-900": "900px",
+        "breakpoint-500": "500px",
       },
     },
   },

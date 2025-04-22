@@ -29,7 +29,7 @@ const NavLink = ({
             <div className="opacity-0 invisible group-hover:opacity-100 group-hover:visible absolute top-[100%] bg-gray-200 rounded-md flex flex-col w-fit min-w-[200px] max-w-[400px] transition-opacity duration-300 ease-in">
               {subpage.map((page, idx: number) => (
                 <Link
-                  className="px-2 py-3 hover:bg-ayda-pink-dark hover:text-ayda-white transition-colors duration-300 ease-in rounded-md w-fit"
+                  className="px-2 py-3 hover:bg-ayda-pink-dark hover:text-ayda-white transition-colors duration-300 ease-in rounded-md w-full"
                   key={idx}
                   href={page.slug}
                 >
