@@ -1,0 +1,108 @@
+"use client";
+import { faPhone } from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import Image from "next/image";
+import React, { useEffect, useRef, useState } from "react";
+import { navLinks, navLinksType } from "./data";
+import NavLink from "./NavLink";
+import Hamburger from "./Hamburger";
+import { motion } from "framer-motion";
+import { Link } from "@/i18n/navigation";
+
+type Props = {};
+
+const Navbar = (props: Props) => {
+  const [scrolled, setScrolled] = useState(false);
+  const [isNavOpen, setIsNavOpen] = useState<boolean>(false);
+  const mobileNavRef = useRef<HTMLDivElement>(null);
+  const hamburgerRef = useRef<HTMLDivElement>(null);
+  const [openMobileAccordion, setOpenMobileAccordion] = useState<string>("");
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 500);
+    };
+
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  return (
+    <nav
+      className={`sticky top-0 shadow-md bg-white backdrop-blur-[30px] h-[80px] z-50 ${
+        scrolled ? "border-b-2 border-ayda-pink-light" : ""
+      }`}
+    >
+      {/* desktop version */}
+      <div className="container h-full flex items-center justify-between">
+        {/* left */}
+        <Link href="/" className="relative w-[125px] h-[65px]">
+          <Image
+            src="/images/ayda-logo.png"
+            fill
+            alt="ayda-logo"
+            className="w-full h-full object-contain"
+            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+            priority
+          />
+        </Link>
+
+        {/* right */}
+        <div className="hidden md:flex items-center gap-6">
+          <ul className="flex items-center gap-6 text-ayda-black capitalize">
+            {navLinks.map((link: navLinksType, idx: number) => (
+              <NavLink
+                key={idx}
+                name={link.name}
+                slug={link.slug}
+                subpage={link.subpage}
+              />
+            ))}
+          </ul>
+          <div className="w-8 h-8 cursor-pointer rounded-md bg-ayda-pink-dark p-2 hover:bg-ayda-blue transition-colors duration-300 ease-in flex justify-center items-center my-2 md:my-4">
+            <FontAwesomeIcon
+              icon={faPhone}
+              className="text-white text-sm md:text-lg"
+            />
+          </div>
+        </div>
+
+        {/* hamburger */}
+        <Hamburger
+          ref={hamburgerRef}
+          data={{ isNavOpen, setIsNavOpen, setOpenMobileAccordion }}
+        />
+      </div>
+
+      {/* mobile version */}
+      <div
+        ref={mobileNavRef}
+        className={`z-50 bg-white absolute top-[80px] left-0 w-full min-h-[calc(100dvh-80px)] transition-transform duration-300 ease-in ${
+          isNavOpen ? "translate-x-0" : "-translate-x-full"
+        } flex flex-col pb-4`}
+      >
+        <ul className="container flex flex-col gap-3 text-ayda-black capitalize">
+          {navLinks.map((link: navLinksType, idx: number) => (
+            <NavLink
+              key={idx}
+              name={link.name}
+              slug={link.slug}
+              subpage={link.subpage}
+              openMobileAccordion={openMobileAccordion}
+              setOpenMobileAccordion={setOpenMobileAccordion}
+            />
+          ))}
+        </ul>
+        <motion.div
+          whileTap={{ scale: 0.9 }}
+          className="w-[90%] mt-auto mx-auto cursor-pointer rounded-md bg-ayda-pink-dark p-2 hover:bg-ayda-blue transition-colors duration-300 ease-in flex justify-center items-center gap-2"
+        >
+          <FontAwesomeIcon icon={faPhone} className="text-white text-sm" />
+          <p className="text-white text-sm">+90 548 825 28 21</p>
+        </motion.div>
+      </div>
+    </nav>
+  );
+};
+
+export default Navbar;

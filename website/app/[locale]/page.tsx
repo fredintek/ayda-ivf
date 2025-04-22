@@ -1,0 +1,65 @@
+export default function Home() {
+  return (
+    <div>
+      <p className="text-red-500">starting out with ayda</p>
+      <p className="text-red-500">starting out with ayda</p>
+      <p className="text-red-500">starting out with ayda</p>
+      <p className="text-red-500">starting out with ayda</p>
+      <p className="text-red-500">starting out with ayda</p>
+      <p className="text-red-500">starting out with ayda</p>
+      <p className="text-red-500">starting out with ayda</p>
+      <p className="text-red-500">starting out with ayda</p>
+      <p className="text-red-500">starting out with ayda</p>
+      <p className="text-red-500">starting out with ayda</p>
+      <p className="text-red-500">starting out with ayda</p>
+      <p className="text-red-500">starting out with ayda</p>
+      <p className="text-red-500">starting out with ayda</p>
+      <p className="text-red-500">starting out with ayda</p>
+      <p className="text-red-500">starting out with ayda</p>
+      <p className="text-red-500">starting out with ayda</p>
+      <p className="text-red-500">starting out with ayda</p>
+      <p className="text-red-500">starting out with ayda</p>
+      <p className="text-red-500">starting out with ayda</p>
+      <p className="text-red-500">starting out with ayda</p>
+      <p className="text-red-500">starting out with ayda</p>
+      <p className="text-red-500">starting out with ayda</p>
+      <p className="text-red-500">starting out with ayda</p>
+      <p className="text-red-500">starting out with ayda</p>
+      <p className="text-red-500">starting out with ayda</p>
+      <p className="text-red-500">starting out with ayda</p>
+      <p className="text-red-500">starting out with ayda</p>
+      <p className="text-red-500">starting out with ayda</p>
+      <p className="text-red-500">starting out with ayda</p>
+      <p className="text-red-500">starting out with ayda</p>
+      <p className="text-red-500">starting out with ayda</p>
+      <p className="text-red-500">starting out with ayda</p>
+      <p className="text-red-500">starting out with ayda</p>
+      <p className="text-red-500">starting out with ayda</p>
+      <p className="text-red-500">starting out with ayda</p>
+      <p className="text-red-500">starting out with ayda</p>
+      <p className="text-red-500">starting out with ayda</p>
+      <p className="text-red-500">starting out with ayda</p>
+      <p className="text-red-500">starting out with ayda</p>
+      <p className="text-red-500">starting out with ayda</p>
+      <p className="text-red-500">starting out with ayda</p>
+      <p className="text-red-500">starting out with ayda</p>
+      <p className="text-red-500">starting out with ayda</p>
+      <p className="text-red-500">starting out with ayda</p>
+      <p className="text-red-500">starting out with ayda</p>
+      <p className="text-red-500">starting out with ayda</p>
+      <p className="text-red-500">starting out with ayda</p>
+      <p className="text-red-500">starting out with ayda</p>
+      <p className="text-red-500">starting out with ayda</p>
+      <p className="text-red-500">starting out with ayda</p>
+      <p className="text-red-500">starting out with ayda</p>
+      <p className="text-red-500">starting out with ayda</p>
+      <p className="text-red-500">starting out with ayda</p>
+      <p className="text-red-500">starting out with ayda</p>
+      <p className="text-red-500">starting out with ayda</p>
+      <p className="text-red-500">starting out with ayda</p>
+      <p className="text-red-500">starting out with ayda</p>
+      <p className="text-red-500">starting out with ayda</p>
+      <p className="text-red-500">starting out with ayda</p>
+    </div>
+  );
+}
