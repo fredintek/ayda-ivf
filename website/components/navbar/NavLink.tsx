@@ -1,5 +1,5 @@
+import React from "react";
 import { Link } from "@/i18n/navigation";
-import React, { useEffect, useRef, useState } from "react";
 
 type Props = {
   name: string;
@@ -7,7 +7,8 @@ type Props = {
   subpage?: any[];
   openNestedNavLink?: string;
   setOpenNestedNavLink?: React.Dispatch<React.SetStateAction<string>>;
-  set?: React.Dispatch<React.SetStateAction<string>>;
+  desktopRef?: (el: HTMLDivElement | null) => void;
+  mobileRef?: (el: HTMLDivElement | null) => void;
 };
 
 const NavLink = ({
@@ -16,41 +17,26 @@ const NavLink = ({
   subpage,
   setOpenNestedNavLink,
   openNestedNavLink,
+  desktopRef,
+  mobileRef,
 }: Props) => {
   const isNavLinkOpen = openNestedNavLink === name;
-  const navLabel = useRef<HTMLParagraphElement>(null);
 
-  useEffect(() => {
-    const handleClickOutside = (ev: MouseEvent) => {
-      if (navLabel.current && !navLabel.current.contains(ev.target as Node)) {
-        setOpenNestedNavLink && setOpenNestedNavLink("");
-      }
-    };
-
-    document.addEventListener("mousedown", handleClickOutside);
-
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, []);
   return (
     <>
       {subpage && subpage.length > 0 ? (
         <>
           {/* desktop */}
           <div
-            ref={navLabel}
+            ref={desktopRef}
             className="hidden md:block cursor-pointer relative group z-30"
           >
-            <p
-              onClick={() =>
-                setOpenNestedNavLink &&
-                setOpenNestedNavLink(isNavLinkOpen ? "" : name)
-              }
+            <button
+              onClick={() => setOpenNestedNavLink?.(isNavLinkOpen ? "" : name)}
               className="hover:text-ayda-pink-dark transition-colors duration-300 ease-in w-fit"
             >
               {name}
-            </p>
+            </button>
             <div
               className={`${
                 isNavLinkOpen ? "opacity-100 visible" : "opacity-0 invisible"
@@ -69,16 +55,13 @@ const NavLink = ({
           </div>
 
           {/* mobile */}
-          <div ref={navLabel} className="block md:hidden">
-            <p
-              onClick={() =>
-                setOpenNestedNavLink &&
-                setOpenNestedNavLink(isNavLinkOpen ? "" : name)
-              }
+          <div ref={mobileRef} className="block md:hidden">
+            <button
+              onClick={() => setOpenNestedNavLink?.(isNavLinkOpen ? "" : name)}
               className="hover:text-ayda-pink-dark transition-colors duration-300 ease-in w-fit"
             >
               {name}
-            </p>
+            </button>
             <div
               className={`${
                 isNavLinkOpen ? "max-h-[900px] opacity-100" : "opacity-0 h-0"

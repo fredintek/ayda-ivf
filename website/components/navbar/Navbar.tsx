@@ -9,24 +9,52 @@ import Hamburger from "./Hamburger";
 import { motion } from "framer-motion";
 import { Link } from "@/i18n/navigation";
 import LanguageSwitcher from "./LanguageSwitcher";
+import { usePathname } from "next/navigation";
 
 type Props = {};
 
 const Navbar = (props: Props) => {
+  const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [isNavOpen, setIsNavOpen] = useState<boolean>(false);
-  const mobileNavRef = useRef<HTMLDivElement>(null);
   const hamburgerRef = useRef<HTMLDivElement>(null);
   const [openNestedNavLink, setOpenNestedNavLink] = useState<string>("");
+  const desktopNavLinkRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const mobileNavLinkRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   useEffect(() => {
     const handleScroll = () => {
-      setScrolled(window.scrollY > 500);
+      setScrolled(window.scrollY > 300);
+    };
+
+    const handleClickOutside = (e: MouseEvent) => {
+      const path = e.target as Node;
+      const clickedInsideDesktopDropdown = desktopNavLinkRefs.current.some(
+        (ref) => ref?.contains(path)
+      );
+
+      const clickedInsideMobileDropdown = mobileNavLinkRefs.current.some(
+        (ref) => ref?.contains(path)
+      );
+
+      if (!clickedInsideDesktopDropdown && !clickedInsideMobileDropdown) {
+        setOpenNestedNavLink("");
+      }
     };
 
     window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
+    document.addEventListener("click", handleClickOutside);
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      document.removeEventListener("click", handleClickOutside);
+    };
   }, []);
+
+  useEffect(() => {
+    setOpenNestedNavLink("");
+    setIsNavOpen(false);
+  }, [pathname]);
 
   return (
     <nav
@@ -59,6 +87,7 @@ const Navbar = (props: Props) => {
                 subpage={link.subpage}
                 openNestedNavLink={openNestedNavLink}
                 setOpenNestedNavLink={setOpenNestedNavLink}
+                desktopRef={(el) => (desktopNavLinkRefs.current[idx] = el)}
               />
             ))}
           </ul>
@@ -86,7 +115,6 @@ const Navbar = (props: Props) => {
 
       {/* mobile version */}
       <div
-        ref={mobileNavRef}
         className={`z-50 bg-white absolute top-[80px] left-0 w-full min-h-[calc(100dvh-80px)] transition-transform duration-300 ease-in ${
           isNavOpen ? "translate-x-0" : "-translate-x-full"
         } flex flex-col py-4`}
@@ -100,6 +128,7 @@ const Navbar = (props: Props) => {
               subpage={link.subpage}
               openNestedNavLink={openNestedNavLink}
               setOpenNestedNavLink={setOpenNestedNavLink}
+              mobileRef={(el) => (mobileNavLinkRefs.current[idx] = el)}
             />
           ))}
         </ul>

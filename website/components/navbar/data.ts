@@ -11,7 +11,7 @@ export const navLinks: navLinksType[] = [
     subpage: [
       {
         name: "Why Us",
-        slug: "#",
+        slug: "why-us",
       },
       {
         name: "Our Team",

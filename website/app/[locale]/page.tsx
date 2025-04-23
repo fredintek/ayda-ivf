@@ -74,7 +74,7 @@ export default function Home() {
       <section className="h-[calc(70dvh-80px)] md:h-[calc(100dvh-80px)] relative">
         {/* swiper */}
         <Swiper
-          className="mySwiper !w-full !h-full"
+          className="mySwiper !w-full !h-full !z-30"
           modules={[Autoplay]}
           loop={true}
           autoplay={{
