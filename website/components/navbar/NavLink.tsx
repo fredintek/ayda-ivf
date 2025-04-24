@@ -40,11 +40,11 @@ const NavLink = ({
             <div
               className={`${
                 isNavLinkOpen ? "opacity-100 visible" : "opacity-0 invisible"
-              } absolute top-[100%] bg-gray-200 rounded-md flex flex-col w-fit min-w-[200px] max-w-[400px] transition-opacity duration-300 ease-in`}
+              } absolute top-[100%] bg-gray-200 flex flex-col w-fit min-w-[200px] max-w-[400px] transition-opacity duration-300 ease-in`}
             >
               {subpage.map((page, idx: number) => (
                 <Link
-                  className="px-2 py-3 hover:bg-ayda-pink-dark hover:text-ayda-white transition-colors duration-300 ease-in rounded-md w-full"
+                  className="px-2 py-3 hover:bg-ayda-pink-dark hover:text-ayda-white transition-colors duration-300 ease-in w-full"
                   key={idx}
                   href={page.slug}
                 >
@@ -65,7 +65,7 @@ const NavLink = ({
             <div
               className={`${
                 isNavLinkOpen ? "max-h-[900px] opacity-100" : "opacity-0 h-0"
-              } bg-gray-200 overflow-hidden rounded-md flex flex-col transition-all duration-300 ease-in`}
+              } bg-gray-200 overflow-hidden flex flex-col transition-all duration-300 ease-in`}
             >
               {subpage.map((page, idx: number) => (
                 <Link className="px-2 py-3" key={idx} href={page.slug}>

@@ -136,7 +136,7 @@ const Navbar = (props: Props) => {
 
       {/* mobile version */}
       <div
-        className={`z-50 bg-white absolute top-[80px] left-0 w-full min-h-[calc(100dvh-80px)] transition-transform duration-300 ease-in ${
+        className={`z-50 bg-white absolute top-[80px] left-0 w-full h-[calc(100dvh-80px)] overflow-y-auto transition-transform duration-300 ease-in ${
           isNavOpen ? "translate-x-0" : "-translate-x-full"
         } flex flex-col py-4`}
       >

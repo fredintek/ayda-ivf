@@ -1,5 +1,5 @@
 "use client";
-import React, { forwardRef, useEffect, useRef, useState } from "react";
+import React, { forwardRef } from "react";
 import { motion } from "framer-motion";
 import { useLocale } from "next-intl";
 import { routing } from "@/i18n/routing";
@@ -48,7 +48,7 @@ const LanguageSwitcher = forwardRef<HTMLDivElement, Props>(
         <div
           className={`${
             openSwitcher ? "opacity-100 visible" : "opacity-0 invisible"
-          } z-30 absolute top-[100%] right-0 bg-gray-200 rounded-md flex flex-col min-w-[60px] transition-opacity duration-300 ease-in`}
+          } z-30 absolute top-[100%] right-0 bg-gray-200 flex flex-col min-w-[60px] transition-opacity duration-300 ease-in`}
         >
           {siteLocales.map((item) => (
             <motion.p
@@ -58,7 +58,7 @@ const LanguageSwitcher = forwardRef<HTMLDivElement, Props>(
               }}
               key={item.value}
               whileTap={{ scale: 0.9 }}
-              className="px-2 py-3 hover:bg-ayda-pink-dark hover:text-ayda-white transition-colors duration-300 ease-in rounded-md w-full"
+              className="px-2 py-3 hover:bg-ayda-pink-dark hover:text-ayda-white transition-colors duration-300 ease-in w-full"
             >
               {item.value}
             </motion.p>

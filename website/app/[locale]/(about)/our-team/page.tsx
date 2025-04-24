@@ -34,13 +34,13 @@ const page = (props: Props) => {
               alt="ayda-ceo"
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
               priority
-              className="w-full h-full object-fill"
+              className="w-full h-full object-contain"
             />
           </div>
 
           {/* texts */}
           <div className="lg:flex-[0.65]">
-            <p className="text-sm md:text-base text-ayda-pink-light capitalize text-center font-medium mb-2">
+            <p className="text-sm md:text-base text-ayda-pink-light capitalize font-medium mb-2">
               Ayda IVF Team Director & Embryology Lab. Manager CLINICAL
               EMBRYOLOGIST TANYEL FELEK
             </p>
@@ -98,13 +98,13 @@ const page = (props: Props) => {
               alt="ayda-ceo"
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
               priority
-              className="w-full h-full object-fill"
+              className="w-full h-full object-contain"
             />
           </div>
 
           {/* texts */}
           <div className="lg:flex-[0.65]">
-            <p className="text-sm md:text-base text-ayda-pink-light capitalize text-center font-medium mb-2">
+            <p className="text-sm md:text-base text-ayda-pink-light capitalize font-medium mb-2">
               Ayda IVF Team Gynecology Specialist Op. Dr. MÜNÜR ŞAGO
             </p>
             <div className="text-sm md:text-base text-ayda-gray-dark">
