@@ -10,10 +10,12 @@ import {
 } from "@fortawesome/free-brands-svg-icons";
 import { PoweredByNet } from "../icons/svg/icon";
 import { Link } from "@/i18n/navigation";
+import { useTranslations } from "next-intl";
 
 type Props = {};
 
 const Footer = (props: Props) => {
+  const t = useTranslations();
   return (
     <footer className="mt-auto bg-ayda-blue pt-6 flex flex-col gap-4">
       {/* top */}
@@ -28,7 +30,7 @@ const Footer = (props: Props) => {
           </div>
           <div className="flex flex-col gap-2 md:gap-4 flex-1 items-center">
             <p className="text-ayda-dark capitalize text-lg md:text-[22px] font-medium text-center">
-              Our Address
+              {t("OUR_ADDRESS")}
             </p>
             <div className="flex flex-col gap-3 items-center">
               <div className="w-[65px] h-[65px] relative">
@@ -58,11 +60,11 @@ const Footer = (props: Props) => {
           </div>
           <div className="flex flex-col flex-1 gap-2 md:gap-4 items-center">
             <p className="text-ayda-dark capitalize text-lg md:text-[22px] font-medium">
-              Communication
+              {t("COMMUNICATION")}
             </p>
             <div className="flex flex-col gap-2 items-center">
               <p className="text-base text-ayda-gray-dark capitalize">
-                Phone:{" "}
+                {t("PHONE")}:{" "}
                 <a
                   href="#"
                   className="text-ayda-pink-light font-medium hover:text-ayda-pink-dark"
@@ -71,7 +73,7 @@ const Footer = (props: Props) => {
                 </a>
               </p>
               <p className="text-base text-ayda-gray-dark capitalize">
-                Email:{" "}
+                {t("EMAIL")}:{" "}
                 <a
                   href="#"
                   className="text-ayda-pink-light lowercase font-medium hover:text-ayda-pink-dark"
@@ -113,7 +115,7 @@ const Footer = (props: Props) => {
           </div>
           <div className="flex flex-col flex-1 gap-2 md:gap-4 items-center">
             <p className="text-ayda-dark capitalize text-lg md:text-[22px] font-medium">
-              Quick Access
+              {t("QUICK_ACCESS")}
             </p>
             <div className="flex flex-col gap-2 items-center">
               <Link
@@ -141,7 +143,7 @@ const Footer = (props: Props) => {
 
       {/* bottom */}
       <div className="flex flex-col md:flex-row justify-center items-center gap-1 py-4 bg-[#706F6F4F] text-ayda-gray-light">
-        <p className="text-sm">© 2025 All Rights Reserved</p>
+        <p className="text-sm">© 2025 {t("ALL_RIGHTS_RESERVED")}</p>
         <span className="text-ayda-gray-light hidden md:inline-block">|</span>
         <PoweredByNet className="w-[180px] h-[18px] cursor-pointer" />
       </div>

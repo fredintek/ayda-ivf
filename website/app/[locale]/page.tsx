@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import Image from "next/image";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCheck } from "@fortawesome/free-solid-svg-icons";
+import { useTranslations } from "next-intl";
 
 const heroData = [
   {
@@ -68,6 +69,7 @@ const treatments = [
 ];
 
 export default function Home() {
+  const t = useTranslations();
   return (
     <div className="flex-1">
       {/* HERO SECTION */}
@@ -115,7 +117,7 @@ export default function Home() {
 
         {/* ayda stamp */}
         <p className="z-30 capitalize absolute bottom-4 left-4 text-xs breakpoint-500:text-base md:text-xl text-ayda-white font-medium">
-          Ayda ivf center
+          {t("AYDA_IVF_CENTER")}
         </p>
       </section>
 
@@ -146,10 +148,10 @@ export default function Home() {
           {/* right */}
           <div className="lg:flex-[0.6]">
             <p className="text-sm md:text-base text-ayda-pink-dark uppercase text-center font-medium">
-              Ayda-ivf website
+              {t("AYDA_IVF_WEBSITE")}
             </p>
             <p className="text-ayda-black capitalize text-2xl md:text-3xl font-medium tracking-wide text-center mb-2">
-              welcome
+              {t("WELCOME")}
             </p>
             <div className="text-sm md:text-base text-ayda-gray-dark">
               Our clinic, located in the center of Nicosia, the capital of
@@ -213,10 +215,10 @@ export default function Home() {
           className="container flex flex-col items-center"
         >
           <p className="text-sm md:text-base text-ayda-pink-dark uppercase text-center font-medium">
-            most frequently preferred
+            {t("MOST_FREQUENTLY")}
           </p>
           <p className="text-ayda-black capitalize text-2xl md:text-3xl font-medium tracking-wide text-center mb-2">
-            our treatment method
+            {t("OUR_TREATMENT_METHOD")}
           </p>
           <div className="text-sm md:text-base text-ayda-gray-dark text-center">
             Before you visit Ayda IVF Team, be sure to take a look at our
@@ -252,7 +254,7 @@ export default function Home() {
             className="bg-ayda-pink-dark px-5 md:px-8 py-2 md:py-4 rounded-full cursor-pointer hover:bg-ayda-blue transition-colors duration-300 ease-in mt-4 md:mt-6 flex items-center justify-center"
           >
             <span className="text-sm md:text-base text-ayda-white capitalize font-medium">
-              Contact Us
+              {t("CONTACT_US")}
             </span>
           </motion.button>
         </div>
