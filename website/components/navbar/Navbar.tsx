@@ -17,10 +17,13 @@ const Navbar = (props: Props) => {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [isNavOpen, setIsNavOpen] = useState<boolean>(false);
+  const [openSwitcher, setOpenSwitcher] = useState<boolean>(false);
   const hamburgerRef = useRef<HTMLDivElement>(null);
   const [openNestedNavLink, setOpenNestedNavLink] = useState<string>("");
   const desktopNavLinkRefs = useRef<(HTMLDivElement | null)[]>([]);
   const mobileNavLinkRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const languageSwitcherMobileRef = useRef<HTMLDivElement | null>(null);
+  const languageSwitcherDesktopRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -28,17 +31,27 @@ const Navbar = (props: Props) => {
     };
 
     const handleClickOutside = (e: MouseEvent) => {
-      const path = e.target as Node;
+      const target = e.target as Node;
       const clickedInsideDesktopDropdown = desktopNavLinkRefs.current.some(
-        (ref) => ref?.contains(path)
+        (ref) => ref?.contains(target)
       );
 
       const clickedInsideMobileDropdown = mobileNavLinkRefs.current.some(
-        (ref) => ref?.contains(path)
+        (ref) => ref?.contains(target)
       );
 
       if (!clickedInsideDesktopDropdown && !clickedInsideMobileDropdown) {
         setOpenNestedNavLink("");
+      }
+
+      const clickOutsideLangSwitcherMobile =
+        languageSwitcherMobileRef.current?.contains(target);
+
+      const clickOutsideLangSwitcherDesktop =
+        languageSwitcherDesktopRef.current?.contains(target);
+
+      if (!clickOutsideLangSwitcherMobile && !clickOutsideLangSwitcherDesktop) {
+        setOpenSwitcher(false);
       }
     };
 
@@ -98,12 +111,20 @@ const Navbar = (props: Props) => {
             />
           </div>
           {/* language switcher */}
-          <LanguageSwitcher />
+          <LanguageSwitcher
+            ref={languageSwitcherDesktopRef}
+            openSwitcher={openSwitcher}
+            setOpenSwitcher={setOpenSwitcher}
+          />
         </div>
 
         <div className="md:hidden flex items-center gap-1">
           {/* language switcher */}
-          <LanguageSwitcher />
+          <LanguageSwitcher
+            ref={languageSwitcherMobileRef}
+            openSwitcher={openSwitcher}
+            setOpenSwitcher={setOpenSwitcher}
+          />
 
           {/* hamburger */}
           <Hamburger

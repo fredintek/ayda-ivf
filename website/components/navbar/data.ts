@@ -15,15 +15,15 @@ export const navLinks: navLinksType[] = [
       },
       {
         name: "Our Team",
-        slug: "#",
+        slug: "our-team",
       },
       {
         name: "Our Prices",
-        slug: "#",
+        slug: "our-prices",
       },
       {
         name: "Our Success Rates",
-        slug: "#",
+        slug: "our-success-rates",
       },
     ],
   },
@@ -33,47 +33,47 @@ export const navLinks: navLinksType[] = [
     subpage: [
       {
         name: "In Vitro Fertilization (IVF) - ICSI",
-        slug: "#",
+        slug: "in-vitro-fertilization-(ivf)-icsi",
       },
       {
         name: "Egg Donation",
-        slug: "#",
+        slug: "egg-donation",
       },
       {
         name: "Sperm Donation",
-        slug: "#",
+        slug: "sperm-donation",
       },
       {
         name: "Embryo Donation",
-        slug: "#",
+        slug: "embryo-donation",
       },
       {
         name: "Egg Freezing",
-        slug: "#",
+        slug: "egg-freezing",
       },
       {
         name: "Ovarian And Endometrial PRP",
-        slug: "#",
+        slug: "ovarian-and-endometrial-prp",
       },
       {
         name: "Acupuncture",
-        slug: "#",
+        slug: "accupuncture",
       },
     ],
   },
   {
     name: "Trip",
-    slug: "#",
+    slug: "trip",
     subpage: null,
   },
   {
     name: "FAQ",
-    slug: "#",
+    slug: "faq",
     subpage: null,
   },
   {
     name: "Communication",
-    slug: "#",
+    slug: "communication",
     subpage: null,
   },
 ];
