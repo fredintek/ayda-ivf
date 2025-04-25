@@ -1,5 +1,4 @@
 # ======================== WEBSITE STARTS ===========================
-
 # dependencies
 /website/node_modules
 /website/.pnp
@@ -44,6 +43,45 @@
 
 
 # ======================== PANEL STARTS ===========================
+# dependencies
+/panel/node_modules
+/panel/.pnp
+/panel/.pnp.*
+/panel/.yarn/*
+/panel/!.yarn/patches
+/panel/!.yarn/plugins
+/panel/!.yarn/releases
+/panel/!.yarn/versions
+
+# testing
+/panel/coverage
+
+# next.js
+/panel/.next/
+/panel/out/
+
+# production
+/panel/build
+
+# misc
+/panel/.DS_Store
+/panel/*.pem
+
+# debug
+/panel/npm-debug.log*
+/panel/yarn-debug.log*
+/panel/yarn-error.log*
+/panel/.pnpm-debug.log*
+
+# env files (can opt-in for committing if needed)
+/panel/.env*
+
+# vercel
+/panel/.vercel
+
+# typescript
+/panel/*.tsbuildinfo
+/panel/next-env.d.ts
 # ======================== PANEL ENDS ===========================
 
 
