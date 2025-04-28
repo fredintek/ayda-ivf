@@ -8,7 +8,7 @@ import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { routing } from "@/i18n/routing";
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
-import AppWrapper from "@/component/appWrapper/AppWrapper";
+import AppWrapper from "@/components/appWrapper/AppWrapper";
 
 const latoFont = Lato({
   variable: "--font-lato",

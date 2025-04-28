@@ -11,7 +11,7 @@ import {
 import createWebStorage from "redux-persist/lib/storage/createWebStorage";
 import { setupListeners } from "@reduxjs/toolkit/query";
 import { TypedUseSelectorHook, useDispatch, useSelector } from "react-redux";
-import { testSlice } from "./slices";
+import { sidebarSlice } from "./slices";
 
 type NoopStorage = {
   getItem: (key: string) => Promise<null>;
@@ -45,7 +45,7 @@ const persistConfig = {
 
 // combine redusers for different slices
 const rootReducer = combineReducers({
-  test: testSlice,
+  sidebar: sidebarSlice,
 });
 
 // persist reducer

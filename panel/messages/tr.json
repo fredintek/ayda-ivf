@@ -1,5 +1,21 @@
 {
   "HELLO": "Merhaba dünya!",
   "BACK_TO_HOME": "Ana sayfaya geri dön",
-  "NOT_FOUND": "Sayfa bulunamadı"
+  "NOT_FOUND": "Sayfa bulunamadı",
+  "EMAIL": "E-posta",
+  "PLACEHOLDER_PREFIX": "Lütfen {name} giriniz",
+  "FORGOT_PASSWORD": "Şifremi Unuttum",
+  "FORGOT_PASSWORD_DESCRIPTION": "Endişelenmeyin, sizi düşündük! Parolanızı nasıl sıfırlayacağınız ve hesabınıza nasıl yeniden erişeceğinizle ilgili talimatları almak için e-postanızı girin.",
+  "RESET_PASSWORD": "Şifreyi Sıfırla",
+  "RESET_PASSWORD_DESCRIPTION": "Endişelenmeyin! Hesabınızın şifresini sıfırlamak için aşağıdaki yeni şifreyi girin. Güvenliğiniz bizim önceliğimizdir ve erişimi yeniden kazanmanızı kolaylaştırdık.",
+  "OTP": "Otp",
+  "PASSWORD": "Şifre",
+  "CONFIRM_PASSWORD": "Şifreyi Onayla",
+  "PASSWORD_VALIDATION_MESSAGE": "Parola en az sekiz karakter, en az bir harf, bir rakam ve bir özel karakter içermelidir",
+  "CONFIRM_PASSWORD_VALIDATION_MESSAGE": "İki şifre eşleşmiyor!",
+  "FIELD_IS_REQUIRED": "{name} Alanı zorunludur",
+  "LOGIN": "Giriş Yap",
+  "LOGIN_PROMPT": "Ayda IVF Admin Panel'inde oturum açın",
+  "LOGIN_DESCRIPTION": "Ayda IVF'nin verilerini tek bir güçlü platformda sorunsuz bir şekilde yönetin, özelleştirin ve düzenleyin.",
+  "PLACEHOLDER_PREFIX_VALIDATE": "Lütfen geçerli bir {name} girin"
 }

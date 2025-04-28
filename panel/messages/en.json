@@ -1,5 +1,21 @@
 {
   "HELLO": "Hello world!",
   "BACK_TO_HOME": "Go back to home",
-  "NOT_FOUND": "Page not found"
+  "NOT_FOUND": "Page not found",
+  "EMAIL": "E-mail",
+  "PLACEHOLDER_PREFIX": "Please enter your {name}",
+  "FORGOT_PASSWORD": "Forgot Password",
+  "FORGOT_PASSWORD_DESCRIPTION": "Don’t worry, we’ve got you covered! Enter your email to receive instructions on how to reset your password and regain access to your account.",
+  "RESET_PASSWORD": "Reset Password",
+  "RESET_PASSWORD_DESCRIPTION": "Don’t worry! Enter the new password below to reset your account’s password. Your security is our priority, and we’ve made it easy to regain access.",
+  "OTP": "Otp",
+  "PASSWORD": "Password",
+  "CONFIRM_PASSWORD": "Confirm Password",
+  "PASSWORD_VALIDATION_MESSAGE": "Password must contain minimum eight characters, at least one letter, one number and one special character",
+  "CONFIRM_PASSWORD_VALIDATION_MESSAGE": "The two passwords do not match!",
+  "FIELD_IS_REQUIRED": "{name} Field is required",
+  "LOGIN": "Login",
+  "LOGIN_PROMPT": "Sign in to Ayda IVF Admin Panel",
+  "LOGIN_DESCRIPTION": "Manage, customize, and organize Ayda IVF's data seamlessly in one powerful platform.",
+  "PLACEHOLDER_PREFIX_VALIDATE": "Please enter a valid {name}"
 }

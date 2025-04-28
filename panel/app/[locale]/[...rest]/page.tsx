@@ -9,7 +9,7 @@ export default function CatchAllPage() {
         <p className="text-lg text-gray-600 mb-2">{t("NOT_FOUND")}</p>
         <Link
           replace
-          href="/"
+          href="/dashboard/analytics"
           className="inline-block bg-ayda-pink-dark text-white px-6 py-3 rounded hover:bg-ayda-blue transition-colors"
         >
           {t("BACK_TO_HOME")}

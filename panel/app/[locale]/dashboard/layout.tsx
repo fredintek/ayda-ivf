@@ -1,4 +1,4 @@
-import DashboardLayout from "@/component/dashboard/DashboardLayout";
+import DashboardLayout from "@/components/dashboard/DashboardLayout";
 import React from "react";
 
 export default function DashboardRootLayout({

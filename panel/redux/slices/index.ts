@@ -1,3 +1,3 @@
-import testSlice from "./testSlice";
+import sidebarSlice from "./sidebar";
 
-export { testSlice };
+export { sidebarSlice };
