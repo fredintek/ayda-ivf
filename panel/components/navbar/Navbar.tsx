@@ -1,17 +1,39 @@
 "use client";
 import { Link } from "@/i18n/navigation";
 import Image from "next/image";
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import ProfileDropDown from "../profileDropdown/ProfileDropDown";
 import { MenuOutlined } from "@ant-design/icons";
 import { motion } from "framer-motion";
 import { useAppDispatch } from "@/redux/store";
 import { toggleSidebar } from "@/redux/slices/sidebar";
+import LanguageSwitcher from "./LanguageSwitcher";
 
 type Props = {};
 
 const Navbar = (props: Props) => {
   const dispatch = useAppDispatch();
+  const [openSwitcher, setOpenSwitcher] = useState<boolean>(false);
+  const languageSwitcherRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      const target = e.target as Node;
+
+      const clickOutsideLangSwitcher =
+        languageSwitcherRef.current?.contains(target);
+
+      if (!clickOutsideLangSwitcher) {
+        setOpenSwitcher(false);
+      }
+    };
+    document.addEventListener("click", handleClickOutside);
+
+    return () => {
+      document.removeEventListener("click", handleClickOutside);
+    };
+  }, []);
+
   return (
     <nav
       style={{
@@ -39,6 +61,11 @@ const Navbar = (props: Props) => {
         {/* right */}
         <div className="flex items-center gap-4">
           <ProfileDropDown />
+          <LanguageSwitcher
+            ref={languageSwitcherRef}
+            openSwitcher={openSwitcher}
+            setOpenSwitcher={setOpenSwitcher}
+          />
           <motion.div
             whileTap={{ scale: 0.9 }}
             className="block sm:hidden w-fit h-fit"
