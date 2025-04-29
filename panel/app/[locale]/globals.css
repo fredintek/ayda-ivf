@@ -50,6 +50,10 @@ body {
 
 
 /* =================== QUILL EDITOR STYLES STARTS HERE =================== */
+.ql-toolbar{
+  display: block !important;
+}
+
 .ql-toolbar.ql-snow {
   border-top-right-radius: 6px !important;
   border-top-left-radius: 6px !important;

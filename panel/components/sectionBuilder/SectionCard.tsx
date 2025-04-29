@@ -1,3 +1,4 @@
+"use client";
 import { DeleteOutlined, UploadOutlined } from "@ant-design/icons";
 import { Card, Form, Input, Space, Table, Tabs, Upload } from "antd";
 import React, { useState } from "react";
@@ -7,6 +8,7 @@ import { useTranslations } from "next-intl";
 
 const SectionCard = ({ name, restField, onRemove, languages }: any) => {
   const t = useTranslations();
+
   const [tableData, setTableData] = useState<
     { key: string; [key: string]: string }[]
   >([]);
@@ -83,6 +85,7 @@ const SectionCard = ({ name, restField, onRemove, languages }: any) => {
     >
       {/* Language Tabs */}
       <Tabs
+        id={name}
         destroyInactiveTabPane={true}
         defaultActiveKey="tr"
         items={languages.map((obj: { label: string; value: string }) => ({
@@ -123,6 +126,7 @@ const SectionCard = ({ name, restField, onRemove, languages }: any) => {
               >
                 <QuillEditor
                   id={`description-${name}-${obj.value}`}
+                  key={`description-${name}-${obj.value}`}
                   placeholder={t("PLACEHOLDER_PREFIX", {
                     name: t("DESCRIPTION"),
                   })}
@@ -137,6 +141,7 @@ const SectionCard = ({ name, restField, onRemove, languages }: any) => {
               >
                 <QuillEditor
                   id={`disclaimer-${name}-${obj.value}`}
+                  key={`disclaimer-${name}-${obj.value}`}
                   placeholder={t("PLACEHOLDER_PREFIX", {
                     name: t("DISCLAIMER"),
                   })}
