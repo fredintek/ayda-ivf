@@ -1,8 +1,8 @@
 import { DeleteOutlined, UploadOutlined } from "@ant-design/icons";
 import { Button, Card, Form, Input, Space, Table, Tabs, Upload } from "antd";
 import React, { useState } from "react";
-import dynamic from "next/dynamic";
-const ReactQuill = dynamic(() => import("react-quill-new"), { ssr: false });
+import QuillEditor from "./QuillEditor";
+import { motion } from "framer-motion";
 
 const SectionCard = ({ name, restField, onRemove, languages }: any) => {
   const [tableData, setTableData] = useState<
@@ -68,14 +68,21 @@ const SectionCard = ({ name, restField, onRemove, languages }: any) => {
       title="Section"
       style={{ marginBottom: 24 }}
       extra={
-        <Button danger onClick={onRemove} icon={<DeleteOutlined />}>
-          Remove
-        </Button>
+        <motion.button
+          type="button"
+          onClick={onRemove}
+          whileTap={{ scale: 0.9 }}
+          className="bg-ayda-pink-dark hover:bg-ayda-pink-light transition-colors duration-300 ease-in h-[39.6px] text-white py-[7px] px-[11px] rounded-[8px] flex justify-center items-center gap-2"
+        >
+          <DeleteOutlined />
+          <p className="font-medium">Remove</p>
+        </motion.button>
       }
     >
       {/* Language Tabs */}
       <Tabs
-        defaultActiveKey="en"
+        destroyInactiveTabPane={true}
+        defaultActiveKey="tr"
         items={languages.map((lang: string) => ({
           key: lang,
           label: lang === "en" ? "English 🇬🇧" : "Turkish 🇹🇷",
@@ -83,28 +90,36 @@ const SectionCard = ({ name, restField, onRemove, languages }: any) => {
             <Space direction="vertical" style={{ width: "100%" }}>
               <Form.Item
                 {...restField}
-                name={[name, "translations", lang, "title"]}
+                name={[name, "title", lang]}
                 label="Title"
                 rules={[{ required: true, message: "Title is required" }]}
               >
-                <Input placeholder="Enter title" />
+                <Input placeholder="Enter title" size="large" />
               </Form.Item>
 
               <Form.Item
-                {...restField}
-                name={[name, "translations", lang, "description"]}
+                name={[name, "description", lang]}
                 label="Description"
                 rules={[{ required: true, message: "Description is required" }]}
+                valuePropName="value"
+                getValueFromEvent={(value) => value}
               >
-                <ReactQuill theme="snow" placeholder="Enter description" />
+                <QuillEditor
+                  id={`description-${name}-${lang}`}
+                  placeholder="Enter description"
+                />
               </Form.Item>
 
               <Form.Item
-                {...restField}
-                name={[name, "translations", lang, "disclaimer"]}
+                name={[name, "disclaimer", lang]}
                 label="Disclaimer (optional)"
+                valuePropName="value"
+                getValueFromEvent={(value) => value}
               >
-                <ReactQuill theme="snow" placeholder="Enter disclaimer" />
+                <QuillEditor
+                  id={`disclaimer-${name}-${lang}`}
+                  placeholder="Enter disclaimer"
+                />
               </Form.Item>
             </Space>
           ),
@@ -120,12 +135,19 @@ const SectionCard = ({ name, restField, onRemove, languages }: any) => {
         getValueFromEvent={(e) => (Array.isArray(e) ? e : e?.fileList)}
       >
         <Upload name="image" listType="picture" beforeUpload={() => false}>
-          <Button icon={<UploadOutlined />}>Click to Upload</Button>
+          <motion.button
+            type="button"
+            whileTap={{ scale: 0.9 }}
+            className="bg-transparent border hover:border-ayda-pink-dark text-ayda-gray-dark hover:text-ayda-pink-dark transition-colors duration-300 ease-in h-[39.6px] py-[7px] px-[11px] rounded-[8px] flex justify-center items-center gap-2"
+          >
+            <UploadOutlined />
+            <p className="font-medium">Click to Upload</p>
+          </motion.button>
         </Upload>
       </Form.Item>
 
       {/* Table Editor */}
-      <Form.Item
+      {/* <Form.Item
         {...restField}
         name={[name, "tableData"]}
         label="Table Data (optional)"
@@ -144,7 +166,7 @@ const SectionCard = ({ name, restField, onRemove, languages }: any) => {
             size="small"
           />
         </>
-      </Form.Item>
+      </Form.Item> */}
     </Card>
   );
 };

@@ -1,51 +1,80 @@
 "use client";
 import React from "react";
-import { Form, Button } from "antd";
+import { ConfigProvider, Form } from "antd";
 import { PlusOutlined } from "@ant-design/icons";
 import SectionCard from "./SectionCard";
+import { motion } from "framer-motion";
+import CustomFormRequiredMark from "../CustomFormRequiredMark";
 
 const SectionBuilder = () => {
   const [form] = Form.useForm();
-  const languages = ["en", "tr"]; // English and Turkish
+  const languages = ["tr", "en"]; // English and Turkish
 
   return (
-    <Form
-      form={form}
-      layout="vertical"
-      onFinish={(values) => {
-        console.log("Final Values:", values);
+    <ConfigProvider
+      theme={{
+        token: {
+          colorPrimary: "#f46197",
+          boxShadow: "none",
+        },
+        components: {
+          Input: {
+            activeShadow: "none",
+            hoverBorderColor: "none",
+            activeBorderColor: "none",
+            colorErrorBorder: "transparent",
+          },
+        },
       }}
     >
-      <Form.List name="sections">
-        {(fields, { add, remove }) => (
-          <>
-            {fields.map(({ key, name, ...restField }) => (
-              <SectionCard
-                key={key}
-                name={name}
-                restField={restField}
-                onRemove={() => remove(name)}
-                languages={languages}
-              />
-            ))}
-
-            <Button
-              type="dashed"
-              onClick={() => add()}
-              block
-              icon={<PlusOutlined />}
-              style={{ marginTop: 16 }}
-            >
-              Add Section
-            </Button>
-          </>
+      <Form
+        form={form}
+        layout="vertical"
+        onFinish={(values) => {
+          console.log("Final Values:", values);
+        }}
+        requiredMark={(label, info) => (
+          <CustomFormRequiredMark label={label} info={info} />
         )}
-      </Form.List>
+      >
+        <Form.List name="sections">
+          {(fields, { add, remove }) => {
+            return (
+              <>
+                {fields.map(({ key, name, ...restField }) => (
+                  <SectionCard
+                    key={key}
+                    name={name}
+                    restField={restField}
+                    onRemove={() => remove(name)}
+                    languages={languages}
+                  />
+                ))}
 
-      <Button type="primary" htmlType="submit" style={{ marginTop: 32 }}>
-        Save Sections
-      </Button>
-    </Form>
+                <motion.button
+                  type="button"
+                  onClick={() => add()}
+                  whileTap={{ scale: 0.9 }}
+                  className="bg-transparent transition-colors duration-300 ease-in h-[39.6px] text-ayda-blue py-[7px] px-[11px] rounded-[8px] flex justify-center items-center gap-2 mt-4 border border-ayda-blue border-dashed w-full"
+                >
+                  <PlusOutlined />
+                  <p className="font-medium">Add Section</p>
+                </motion.button>
+              </>
+            );
+          }}
+        </Form.List>
+
+        <motion.button
+          type="button"
+          onClick={() => form.submit()}
+          whileTap={{ scale: 0.9 }}
+          className="bg-ayda-pink-dark hover:bg-ayda-blue transition-colors duration-300 ease-in h-[39.6px] text-white py-[7px] px-[11px] rounded-[8px] flex justify-center items-center gap-2 mt-4"
+        >
+          <p className="font-medium">Save Sections</p>
+        </motion.button>
+      </Form>
+    </ConfigProvider>
   );
 };
 
