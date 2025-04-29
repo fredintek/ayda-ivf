@@ -1,10 +1,12 @@
 import { DeleteOutlined, UploadOutlined } from "@ant-design/icons";
-import { Button, Card, Form, Input, Space, Table, Tabs, Upload } from "antd";
+import { Card, Form, Input, Space, Table, Tabs, Upload } from "antd";
 import React, { useState } from "react";
 import QuillEditor from "./QuillEditor";
 import { motion } from "framer-motion";
+import { useTranslations } from "next-intl";
 
 const SectionCard = ({ name, restField, onRemove, languages }: any) => {
+  const t = useTranslations();
   const [tableData, setTableData] = useState<
     { key: string; [key: string]: string }[]
   >([]);
@@ -65,7 +67,7 @@ const SectionCard = ({ name, restField, onRemove, languages }: any) => {
 
   return (
     <Card
-      title="Section"
+      title={t("SECTION")}
       style={{ marginBottom: 24 }}
       extra={
         <motion.button
@@ -75,7 +77,7 @@ const SectionCard = ({ name, restField, onRemove, languages }: any) => {
           className="bg-ayda-pink-dark hover:bg-ayda-pink-light transition-colors duration-300 ease-in h-[39.6px] text-white py-[7px] px-[11px] rounded-[8px] flex justify-center items-center gap-2"
         >
           <DeleteOutlined />
-          <p className="font-medium">Remove</p>
+          <p className="font-medium">{t("REMOVE")}</p>
         </motion.button>
       }
     >
@@ -83,42 +85,61 @@ const SectionCard = ({ name, restField, onRemove, languages }: any) => {
       <Tabs
         destroyInactiveTabPane={true}
         defaultActiveKey="tr"
-        items={languages.map((lang: string) => ({
-          key: lang,
-          label: lang === "en" ? "English 🇬🇧" : "Turkish 🇹🇷",
+        items={languages.map((obj: { label: string; value: string }) => ({
+          key: obj.value,
+          label: obj.label,
           children: (
             <Space direction="vertical" style={{ width: "100%" }}>
               <Form.Item
                 {...restField}
-                name={[name, "title", lang]}
-                label="Title"
-                rules={[{ required: true, message: "Title is required" }]}
+                name={[name, "title", obj.value]}
+                label={t("TITLE")}
+                rules={[
+                  {
+                    required: true,
+                    message: `${t("FIELD_IS_REQUIRED", { name: t("TITLE") })}`,
+                  },
+                ]}
               >
-                <Input placeholder="Enter title" size="large" />
-              </Form.Item>
-
-              <Form.Item
-                name={[name, "description", lang]}
-                label="Description"
-                rules={[{ required: true, message: "Description is required" }]}
-                valuePropName="value"
-                getValueFromEvent={(value) => value}
-              >
-                <QuillEditor
-                  id={`description-${name}-${lang}`}
-                  placeholder="Enter description"
+                <Input
+                  placeholder={t("PLACEHOLDER_PREFIX", { name: t("TITLE") })}
+                  size="large"
                 />
               </Form.Item>
 
               <Form.Item
-                name={[name, "disclaimer", lang]}
-                label="Disclaimer (optional)"
+                name={[name, "description", obj.value]}
+                label={t("DESCRIPTION")}
+                rules={[
+                  {
+                    required: true,
+                    message: `${t("FIELD_IS_REQUIRED", {
+                      name: t("DESCRIPTION"),
+                    })}`,
+                  },
+                ]}
                 valuePropName="value"
                 getValueFromEvent={(value) => value}
               >
                 <QuillEditor
-                  id={`disclaimer-${name}-${lang}`}
-                  placeholder="Enter disclaimer"
+                  id={`description-${name}-${obj.value}`}
+                  placeholder={t("PLACEHOLDER_PREFIX", {
+                    name: t("DESCRIPTION"),
+                  })}
+                />
+              </Form.Item>
+
+              <Form.Item
+                name={[name, "disclaimer", obj.value]}
+                label={`${t("DISCLAIMER")} (${t("OPTIONAL")})`}
+                valuePropName="value"
+                getValueFromEvent={(value) => value}
+              >
+                <QuillEditor
+                  id={`disclaimer-${name}-${obj.value}`}
+                  placeholder={t("PLACEHOLDER_PREFIX", {
+                    name: t("DISCLAIMER"),
+                  })}
                 />
               </Form.Item>
             </Space>
@@ -130,7 +151,7 @@ const SectionCard = ({ name, restField, onRemove, languages }: any) => {
       <Form.Item
         {...restField}
         name={[name, "image"]}
-        label="Image (optional)"
+        label={`${t("IMAGE")} (${t("OPTIONAL")})`}
         valuePropName="fileList"
         getValueFromEvent={(e) => (Array.isArray(e) ? e : e?.fileList)}
       >
@@ -141,7 +162,7 @@ const SectionCard = ({ name, restField, onRemove, languages }: any) => {
             className="bg-transparent border hover:border-ayda-pink-dark text-ayda-gray-dark hover:text-ayda-pink-dark transition-colors duration-300 ease-in h-[39.6px] py-[7px] px-[11px] rounded-[8px] flex justify-center items-center gap-2"
           >
             <UploadOutlined />
-            <p className="font-medium">Click to Upload</p>
+            <p className="font-medium">{t("CLICK_TO_UPLOAD")}</p>
           </motion.button>
         </Upload>
       </Form.Item>

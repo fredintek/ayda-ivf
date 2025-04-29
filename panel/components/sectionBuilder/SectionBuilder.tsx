@@ -1,14 +1,31 @@
-"use client";
+import { Lato } from "next/font/google";
 import React from "react";
 import { ConfigProvider, Form } from "antd";
 import { PlusOutlined } from "@ant-design/icons";
 import SectionCard from "./SectionCard";
 import { motion } from "framer-motion";
 import CustomFormRequiredMark from "../CustomFormRequiredMark";
+import { useTranslations } from "next-intl";
+
+const latoFont = Lato({
+  variable: "--font-lato",
+  subsets: ["latin"],
+  weight: "400",
+});
 
 const SectionBuilder = () => {
+  const t = useTranslations();
   const [form] = Form.useForm();
-  const languages = ["tr", "en"]; // English and Turkish
+  const languages = [
+    {
+      label: `${t("TURKISH")}`,
+      value: "tr",
+    },
+    {
+      label: `${t("ENGLISH")}`,
+      value: "en",
+    },
+  ];
 
   return (
     <ConfigProvider
@@ -16,6 +33,7 @@ const SectionBuilder = () => {
         token: {
           colorPrimary: "#f46197",
           boxShadow: "none",
+          fontFamily: latoFont.style.fontFamily,
         },
         components: {
           Input: {
@@ -58,7 +76,7 @@ const SectionBuilder = () => {
                   className="bg-transparent transition-colors duration-300 ease-in h-[39.6px] text-ayda-blue py-[7px] px-[11px] rounded-[8px] flex justify-center items-center gap-2 mt-4 border border-ayda-blue border-dashed w-full"
                 >
                   <PlusOutlined />
-                  <p className="font-medium">Add Section</p>
+                  <p className="font-medium">{t("ADD_SECTION")}</p>
                 </motion.button>
               </>
             );
@@ -71,7 +89,7 @@ const SectionBuilder = () => {
           whileTap={{ scale: 0.9 }}
           className="bg-ayda-pink-dark hover:bg-ayda-blue transition-colors duration-300 ease-in h-[39.6px] text-white py-[7px] px-[11px] rounded-[8px] flex justify-center items-center gap-2 mt-4"
         >
-          <p className="font-medium">Save Sections</p>
+          <p className="font-medium">{t("SAVE_SECTION")}</p>
         </motion.button>
       </Form>
     </ConfigProvider>

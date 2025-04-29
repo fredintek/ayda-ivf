@@ -17,5 +17,17 @@
   "LOGIN": "Login",
   "LOGIN_PROMPT": "Sign in to Ayda IVF Admin Panel",
   "LOGIN_DESCRIPTION": "Manage, customize, and organize Ayda IVF's data seamlessly in one powerful platform.",
-  "PLACEHOLDER_PREFIX_VALIDATE": "Please enter a valid {name}"
+  "PLACEHOLDER_PREFIX_VALIDATE": "Please enter a valid {name}",
+  "ADD_SECTION": "Add Section",
+  "SAVE_SECTION": "Save Section",
+  "SECTION": "Section",
+  "REMOVE": "Remove",
+  "TURKISH": "Turkish",
+  "ENGLISH": "English",
+  "CLICK_TO_UPLOAD": "Click to upload",
+  "TITLE": "Title",
+  "DESCRIPTION": "Description",
+  "OPTIONAL": "Optional",
+  "IMAGE": "Image",
+  "DISCLAIMER": "Disclaimer"
 }

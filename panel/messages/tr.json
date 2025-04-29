@@ -17,5 +17,17 @@
   "LOGIN": "Giriş Yap",
   "LOGIN_PROMPT": "Ayda IVF Admin Panel'inde oturum açın",
   "LOGIN_DESCRIPTION": "Ayda IVF'nin verilerini tek bir güçlü platformda sorunsuz bir şekilde yönetin, özelleştirin ve düzenleyin.",
-  "PLACEHOLDER_PREFIX_VALIDATE": "Lütfen geçerli bir {name} girin"
+  "PLACEHOLDER_PREFIX_VALIDATE": "Lütfen geçerli bir {name} girin",
+  "ADD_SECTION": "Bölüm Ekle",
+  "SAVE_SECTION": "Bölümü Kaydet",
+  "SECTION": "Bölüm",
+  "REMOVE": "Kaldır",
+  "TURKISH": "Türkçe",
+  "ENGLISH": "İngilizce",
+  "CLICK_TO_UPLOAD": "Yüklemek için tıklayın",
+  "TITLE": "Başlık",
+  "DESCRIPTION": "Açıklama",
+  "OPTIONAL": "İsteğe bağlı",
+  "DISCLAIMER": "Sorumluluk reddi",
+  "IMAGE": "Fotoğraf"
 }

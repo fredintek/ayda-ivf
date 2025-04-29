@@ -42,7 +42,10 @@ export default async function RootLayout({
 
   return (
     <html suppressHydrationWarning lang={locale}>
-      <body suppressHydrationWarning className={`${latoFont.variable}`}>
+      <body
+        suppressHydrationWarning
+        className={`${latoFont.className} ${latoFont.variable}`}
+      >
         <NextIntlClientProvider>
           <AppWrapper>{children}</AppWrapper>
         </NextIntlClientProvider>
