@@ -1,0 +1,76 @@
+"use client";
+import React from "react";
+
+import { useEditor, EditorContent } from "@tiptap/react";
+import StarterKit from "@tiptap/starter-kit";
+import Placeholder from "@tiptap/extension-placeholder";
+import TextAlign from "@tiptap/extension-text-align";
+import Highlight from "@tiptap/extension-highlight";
+import Link from "@tiptap/extension-link";
+// import Image from "@tiptap/extension-image";
+import Menubar from "./Menubar";
+
+type Props = {
+  placeholder?: string;
+};
+
+const Richtext = ({ placeholder = "ENTER_TEXT" }: Props) => {
+  const editor = useEditor({
+    extensions: [
+      StarterKit.configure({
+        bulletList: {
+          HTMLAttributes: {
+            class: "list-disc ml-[30px]",
+          },
+        },
+        orderedList: {
+          HTMLAttributes: {
+            class: "list-decimal",
+          },
+        },
+      }),
+      Placeholder.configure({
+        placeholder: "Enter text ...",
+      }),
+      Highlight.configure({
+        HTMLAttributes: {
+          class: "bg-ayda-pink-dark !text-ayda-white",
+        },
+      }),
+      TextAlign.configure({
+        types: ["heading", "paragraph"],
+      }),
+      Link.configure({
+        openOnClick: false,
+        autolink: true,
+        HTMLAttributes: {
+          class: "text-blue-600 underline",
+        },
+      }),
+      // Image.configure({
+      //   HTMLAttributes: {
+      //     class:
+      //       "w-full max-w-[300px] aspect-square object-cover rounded-md mt-1",
+      //   },
+      // }),
+    ],
+    content: "",
+    editorProps: {
+      attributes: {
+        class:
+          "min-h-[300px] max-h-[300px] border border-[#d9d9d9] focus:outline-none rounded-md p-2 placeholder:content text-sm md:text-base font-lato overflow-y-auto",
+      },
+    },
+    onUpdate: ({ editor }) => {
+      console.log("content", editor.getHTML());
+    },
+  });
+  return (
+    <div className="mt-10 flex flex-col gap-1 w-full max-w-[900px]">
+      <Menubar editor={editor} />
+      <EditorContent editor={editor} />
+    </div>
+  );
+};
+
+export default Richtext;

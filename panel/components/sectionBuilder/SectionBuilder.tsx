@@ -28,71 +28,73 @@ const SectionBuilder = () => {
   ];
 
   return (
-    <ConfigProvider
-      theme={{
-        token: {
-          colorPrimary: "#f46197",
-          boxShadow: "none",
-          fontFamily: latoFont.style.fontFamily,
-        },
-        components: {
-          Input: {
-            activeShadow: "none",
-            hoverBorderColor: "none",
-            activeBorderColor: "none",
-            colorErrorBorder: "transparent",
+    <>
+      <ConfigProvider
+        theme={{
+          token: {
+            colorPrimary: "#f46197",
+            boxShadow: "none",
+            fontFamily: latoFont.style.fontFamily,
           },
-        },
-      }}
-    >
-      <Form
-        form={form}
-        layout="vertical"
-        onFinish={(values) => {
-          console.log("Final Values:", values);
+          components: {
+            Input: {
+              activeShadow: "none",
+              hoverBorderColor: "none",
+              activeBorderColor: "none",
+              colorErrorBorder: "transparent",
+            },
+          },
         }}
-        requiredMark={(label, info) => (
-          <CustomFormRequiredMark label={label} info={info} />
-        )}
       >
-        <Form.List name="sections">
-          {(fields, { add, remove }) => {
-            return (
-              <>
-                {fields.map(({ key, name, ...restField }) => (
-                  <SectionCard
-                    key={key}
-                    name={name}
-                    restField={restField}
-                    onRemove={() => remove(name)}
-                    languages={languages}
-                  />
-                ))}
-
-                <motion.button
-                  type="button"
-                  onClick={() => add()}
-                  whileTap={{ scale: 0.9 }}
-                  className="bg-transparent transition-colors duration-300 ease-in h-[39.6px] text-ayda-blue py-[7px] px-[11px] rounded-[8px] flex justify-center items-center gap-2 mt-4 border border-ayda-blue border-dashed w-full"
-                >
-                  <PlusOutlined />
-                  <p className="font-medium">{t("ADD_SECTION")}</p>
-                </motion.button>
-              </>
-            );
+        <Form
+          form={form}
+          layout="vertical"
+          onFinish={(values) => {
+            console.log("Final Values:", values);
           }}
-        </Form.List>
-
-        <motion.button
-          type="button"
-          onClick={() => form.submit()}
-          whileTap={{ scale: 0.9 }}
-          className="bg-ayda-pink-dark hover:bg-ayda-blue transition-colors duration-300 ease-in h-[39.6px] text-white py-[7px] px-[11px] rounded-[8px] flex justify-center items-center gap-2 mt-4"
+          requiredMark={(label, info) => (
+            <CustomFormRequiredMark label={label} info={info} />
+          )}
         >
-          <p className="font-medium">{t("SAVE_SECTION")}</p>
-        </motion.button>
-      </Form>
-    </ConfigProvider>
+          <Form.List name="sections">
+            {(fields, { add, remove }) => {
+              return (
+                <>
+                  {fields.map(({ key, name, ...restField }) => (
+                    <SectionCard
+                      key={key}
+                      name={name}
+                      restField={restField}
+                      onRemove={() => remove(name)}
+                      languages={languages}
+                    />
+                  ))}
+
+                  <motion.button
+                    type="button"
+                    onClick={() => add()}
+                    whileTap={{ scale: 0.9 }}
+                    className="bg-transparent transition-colors duration-300 ease-in h-[39.6px] text-ayda-blue py-[7px] px-[11px] rounded-[8px] flex justify-center items-center gap-2 mt-4 border border-ayda-blue border-dashed w-full"
+                  >
+                    <PlusOutlined />
+                    <p className="font-medium">{t("ADD_SECTION")}</p>
+                  </motion.button>
+                </>
+              );
+            }}
+          </Form.List>
+
+          <motion.button
+            type="button"
+            onClick={() => form.submit()}
+            whileTap={{ scale: 0.9 }}
+            className="bg-ayda-pink-dark hover:bg-ayda-blue transition-colors duration-300 ease-in h-[39.6px] text-white py-[7px] px-[11px] rounded-[8px] flex justify-center items-center gap-2 mt-4"
+          >
+            <p className="font-medium">{t("SAVE_SECTION")}</p>
+          </motion.button>
+        </Form>
+      </ConfigProvider>
+    </>
   );
 };
 

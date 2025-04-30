@@ -6,6 +6,9 @@ module.exports = {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        lato: ["var(--font-lato)", "sans-serif"],
+      },
       colors: {
         "ayda-blue": "#98e0f2",
         "ayda-pink-dark": "#f46197",
@@ -15,6 +18,9 @@ module.exports = {
         "ayda-white": "#fff",
         "ayda-gray-dark": "#595959",
         "ayda-gray-light": "#cecece",
+      },
+      screens: {
+        "breaking-900": "900px",
       },
     },
   },

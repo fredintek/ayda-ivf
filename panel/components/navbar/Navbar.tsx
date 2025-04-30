@@ -68,7 +68,7 @@ const Navbar = (props: Props) => {
           />
           <motion.div
             whileTap={{ scale: 0.9 }}
-            className="block sm:hidden w-fit h-fit"
+            className="w-fit h-fit cursor-pointer"
             onClick={() => dispatch(toggleSidebar(undefined))}
           >
             <MenuOutlined className="text-sm text-ayda-gray-dark" />
