@@ -16,16 +16,6 @@ const latoFont = Lato({
 const SectionBuilder = () => {
   const t = useTranslations();
   const [form] = Form.useForm();
-  const languages = [
-    {
-      label: `${t("TURKISH")}`,
-      value: "tr",
-    },
-    {
-      label: `${t("ENGLISH")}`,
-      value: "en",
-    },
-  ];
 
   return (
     <>
@@ -42,6 +32,12 @@ const SectionBuilder = () => {
               hoverBorderColor: "none",
               activeBorderColor: "none",
               colorErrorBorder: "transparent",
+              colorErrorOutline: "transparent",
+              colorErrorHover: "transparent",
+            },
+            Form: {
+              colorErrorBorder: "transparent",
+              colorErrorOutline: "transparent",
             },
           },
         }}
@@ -66,7 +62,6 @@ const SectionBuilder = () => {
                       name={name}
                       restField={restField}
                       onRemove={() => remove(name)}
-                      languages={languages}
                     />
                   ))}
 
@@ -74,7 +69,7 @@ const SectionBuilder = () => {
                     type="button"
                     onClick={() => add()}
                     whileTap={{ scale: 0.9 }}
-                    className="bg-transparent transition-colors duration-300 ease-in h-[39.6px] text-ayda-blue py-[7px] px-[11px] rounded-[8px] flex justify-center items-center gap-2 mt-4 border border-ayda-blue border-dashed w-full"
+                    className="bg-transparent transition-colors duration-300 ease-in h-[39.6px] text-ayda-blue py-[7px] px-[11px] rounded-[8px] flex justify-center items-center gap-2 mt-4 border border-ayda-blue border-dashed w-full max-w-[900px]"
                   >
                     <PlusOutlined />
                     <p className="font-medium">{t("ADD_SECTION")}</p>

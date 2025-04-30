@@ -1,5 +1,5 @@
 "use client";
-import React from "react";
+import React, { useEffect } from "react";
 
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
@@ -68,13 +68,13 @@ const Richtext = ({ id, placeholder, value, onChange }: Props) => {
       },
     },
     onUpdate: ({ editor }) => {
-      console.log("content", editor.getHTML());
       onChange?.(editor.getHTML());
     },
+    immediatelyRender: false,
   });
 
   return (
-    <div className="flex flex-col gap-1 w-full max-w-[900px]">
+    <div className="flex flex-col gap-1">
       <Menubar editor={editor} />
       <EditorContent id={id} editor={editor} />
     </div>

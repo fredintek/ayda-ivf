@@ -3,11 +3,26 @@ import { DeleteOutlined, UploadOutlined } from "@ant-design/icons";
 import { Card, Form, Input, Space, Table, Tabs, Upload } from "antd";
 import React, { useState } from "react";
 import { motion } from "framer-motion";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Richtext from "../richtext/Richtext";
 
-const SectionCard = ({ name, restField, onRemove, languages }: any) => {
+const SectionCard = ({ name, restField, onRemove }: any) => {
   const t = useTranslations();
+  const locale = useLocale();
+
+  const languages = [
+    {
+      label: `${t("TURKISH")}`,
+      value: "tr",
+    },
+    {
+      label: `${t("ENGLISH")}`,
+      value: "en",
+    },
+  ];
+
+  const langValue = languages.find((item) => item.value === locale)?.value;
+  const langLabel = languages.find((item) => item.value === locale)?.label;
 
   const [tableData, setTableData] = useState<
     { key: string; [key: string]: string }[]
@@ -71,6 +86,7 @@ const SectionCard = ({ name, restField, onRemove, languages }: any) => {
     <Card
       title={t("SECTION")}
       style={{ marginBottom: 24 }}
+      className="w-full max-w-[900px]"
       extra={
         <motion.button
           type="button"
@@ -83,72 +99,61 @@ const SectionCard = ({ name, restField, onRemove, languages }: any) => {
         </motion.button>
       }
     >
-      {/* Language Tabs */}
-      <Tabs
-        id={name}
-        destroyInactiveTabPane={true}
-        defaultActiveKey="tr"
-        items={languages.map((obj: { label: string; value: string }) => ({
-          key: obj.value,
-          label: obj.label,
-          children: (
-            <Space direction="vertical" style={{ width: "100%" }}>
-              <Form.Item
-                {...restField}
-                name={[name, "title", obj.value]}
-                label={t("TITLE")}
-                rules={[
-                  {
-                    required: true,
-                    message: `${t("FIELD_IS_REQUIRED", { name: t("TITLE") })}`,
-                  },
-                ]}
-              >
-                <Input
-                  placeholder={t("PLACEHOLDER_PREFIX", { name: t("TITLE") })}
-                  size="large"
-                />
-              </Form.Item>
+      <Space direction="vertical" style={{ width: "100%" }}>
+        <Form.Item
+          {...restField}
+          name={[name, "title", langValue]}
+          label={t("TITLE")}
+          rules={[
+            {
+              required: true,
+              message: `${t("FIELD_IS_REQUIRED", { name: t("TITLE") })}`,
+            },
+          ]}
+        >
+          <Input
+            className="dynamic-section-title"
+            placeholder={t("PLACEHOLDER_PREFIX", { name: t("TITLE") })}
+            size="large"
+          />
+        </Form.Item>
 
-              <Form.Item
-                name={[name, "description", obj.value]}
-                label={t("DESCRIPTION")}
-                rules={[
-                  {
-                    required: true,
-                    message: `${t("FIELD_IS_REQUIRED", {
-                      name: t("DESCRIPTION"),
-                    })}`,
-                  },
-                ]}
-                valuePropName="value"
-                getValueFromEvent={(value) => value}
-              >
-                <Richtext
-                  id={`description-${name}-${obj.value}`}
-                  placeholder={t("PLACEHOLDER_PREFIX", {
-                    name: t("DESCRIPTION"),
-                  })}
-                />
-              </Form.Item>
+        <Form.Item
+          name={[name, "description", langValue]}
+          label={t("DESCRIPTION")}
+          rules={[
+            {
+              required: true,
+              message: `${t("FIELD_IS_REQUIRED", {
+                name: t("DESCRIPTION"),
+              })}`,
+            },
+          ]}
+          valuePropName="value"
+          getValueFromEvent={(value) => value}
+        >
+          <Richtext
+            id={`description-${name}-${langValue}`}
+            placeholder={t("PLACEHOLDER_PREFIX", {
+              name: t("DESCRIPTION"),
+            })}
+          />
+        </Form.Item>
 
-              <Form.Item
-                name={[name, "disclaimer", obj.value]}
-                label={`${t("DISCLAIMER")} (${t("OPTIONAL")})`}
-                valuePropName="value"
-                getValueFromEvent={(value) => value}
-              >
-                <Richtext
-                  id={`disclaimer-${name}-${obj.value}`}
-                  placeholder={t("PLACEHOLDER_PREFIX", {
-                    name: t("DISCLAIMER"),
-                  })}
-                />
-              </Form.Item>
-            </Space>
-          ),
-        }))}
-      />
+        <Form.Item
+          name={[name, "disclaimer", langValue]}
+          label={`${t("DISCLAIMER")} (${t("OPTIONAL")})`}
+          valuePropName="value"
+          getValueFromEvent={(value) => value}
+        >
+          <Richtext
+            id={`disclaimer-${name}-${langValue}`}
+            placeholder={t("PLACEHOLDER_PREFIX", {
+              name: t("DISCLAIMER"),
+            })}
+          />
+        </Form.Item>
+      </Space>
 
       {/* Image Upload */}
       <Form.Item
