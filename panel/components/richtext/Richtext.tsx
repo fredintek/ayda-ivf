@@ -9,12 +9,18 @@ import Highlight from "@tiptap/extension-highlight";
 import Link from "@tiptap/extension-link";
 // import Image from "@tiptap/extension-image";
 import Menubar from "./Menubar";
+import { useTranslations } from "next-intl";
 
 type Props = {
+  id: string;
   placeholder?: string;
+  value?: string;
+  onChange?: (value: string) => void;
 };
 
-const Richtext = ({ placeholder = "ENTER_TEXT" }: Props) => {
+const Richtext = ({ id, placeholder, value, onChange }: Props) => {
+  const t = useTranslations();
+
   const editor = useEditor({
     extensions: [
       StarterKit.configure({
@@ -30,7 +36,7 @@ const Richtext = ({ placeholder = "ENTER_TEXT" }: Props) => {
         },
       }),
       Placeholder.configure({
-        placeholder: "Enter text ...",
+        placeholder: placeholder || `${t("ENTER_TEXT")}...`,
       }),
       Highlight.configure({
         HTMLAttributes: {
@@ -54,7 +60,7 @@ const Richtext = ({ placeholder = "ENTER_TEXT" }: Props) => {
       //   },
       // }),
     ],
-    content: "",
+    content: value,
     editorProps: {
       attributes: {
         class:
@@ -63,12 +69,14 @@ const Richtext = ({ placeholder = "ENTER_TEXT" }: Props) => {
     },
     onUpdate: ({ editor }) => {
       console.log("content", editor.getHTML());
+      onChange?.(editor.getHTML());
     },
   });
+
   return (
-    <div className="mt-10 flex flex-col gap-1 w-full max-w-[900px]">
+    <div className="flex flex-col gap-1 w-full max-w-[900px]">
       <Menubar editor={editor} />
-      <EditorContent editor={editor} />
+      <EditorContent id={id} editor={editor} />
     </div>
   );
 };

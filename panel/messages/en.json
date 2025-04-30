@@ -29,5 +29,6 @@
   "DESCRIPTION": "Description",
   "OPTIONAL": "Optional",
   "IMAGE": "Image",
-  "DISCLAIMER": "Disclaimer"
+  "DISCLAIMER": "Disclaimer",
+  "ENTER_TEXT": "Enter Text"
 }

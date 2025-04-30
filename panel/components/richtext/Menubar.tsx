@@ -26,7 +26,7 @@ type Props = {
 const Menubar = ({ editor }: Props) => {
   if (!editor) return null;
 
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  //   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   //   const handleImageUpload = () => {
   //     if (fileInputRef.current) {
@@ -136,7 +136,7 @@ const Menubar = ({ editor }: Props) => {
   );
 
   return (
-    <div className="flex items-center gap-2 rounded-md border border-[#d9d9d9] p-2 overflow-x-auto">
+    <div className="flex items-center gap-2 rounded-md border border-[#d9d9d9] p-2 flex-wrap">
       {menubarData.map((item: any, idx: number) => {
         const Icon = item.icon;
         return (

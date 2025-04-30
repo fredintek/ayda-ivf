@@ -29,5 +29,6 @@
   "DESCRIPTION": "Açıklama",
   "OPTIONAL": "İsteğe bağlı",
   "DISCLAIMER": "Sorumluluk reddi",
-  "IMAGE": "Fotoğraf"
+  "IMAGE": "Fotoğraf",
+  "ENTER_TEXT": "Metin Girin"
 }

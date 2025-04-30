@@ -2,9 +2,9 @@
 import { DeleteOutlined, UploadOutlined } from "@ant-design/icons";
 import { Card, Form, Input, Space, Table, Tabs, Upload } from "antd";
 import React, { useState } from "react";
-import QuillEditor from "./QuillEditor";
 import { motion } from "framer-motion";
 import { useTranslations } from "next-intl";
+import Richtext from "../richtext/Richtext";
 
 const SectionCard = ({ name, restField, onRemove, languages }: any) => {
   const t = useTranslations();
@@ -124,9 +124,8 @@ const SectionCard = ({ name, restField, onRemove, languages }: any) => {
                 valuePropName="value"
                 getValueFromEvent={(value) => value}
               >
-                <QuillEditor
+                <Richtext
                   id={`description-${name}-${obj.value}`}
-                  key={`description-${name}-${obj.value}`}
                   placeholder={t("PLACEHOLDER_PREFIX", {
                     name: t("DESCRIPTION"),
                   })}
@@ -139,9 +138,8 @@ const SectionCard = ({ name, restField, onRemove, languages }: any) => {
                 valuePropName="value"
                 getValueFromEvent={(value) => value}
               >
-                <QuillEditor
+                <Richtext
                   id={`disclaimer-${name}-${obj.value}`}
-                  key={`disclaimer-${name}-${obj.value}`}
                   placeholder={t("PLACEHOLDER_PREFIX", {
                     name: t("DISCLAIMER"),
                   })}

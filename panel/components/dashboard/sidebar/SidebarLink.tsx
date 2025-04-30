@@ -1,5 +1,5 @@
 import { RightOutlined } from "@ant-design/icons";
-import React, { useRef } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { sidebarData, SidebarDataType } from "./data";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
@@ -19,6 +19,8 @@ const SidebarLink = ({
   const pathname = usePathname();
   const topBoxRef = useRef<HTMLDivElement>(null);
   const mainBoxRef = useRef<HTMLDivElement>(null);
+
+  const [maxHeight, setMaxHeight] = useState<number | undefined>(undefined);
 
   const isOpen = data.slug === activeSidebarLink;
   const hasSubpages = data.subpages && data.subpages?.length > 0;
@@ -52,13 +54,18 @@ const SidebarLink = ({
     }
   };
 
+  useLayoutEffect(() => {
+    if (isOpen && hasSubpages && mainBoxRef.current) {
+      setMaxHeight(mainBoxRef.current.scrollHeight);
+    } else if (topBoxRef.current) {
+      setMaxHeight(topBoxRef.current.scrollHeight);
+    }
+  }, [isOpen, hasSubpages]);
+
   return (
     <div
       style={{
-        maxHeight:
-          isOpen && hasSubpages
-            ? mainBoxRef.current?.scrollHeight
-            : topBoxRef.current?.scrollHeight,
+        maxHeight,
       }}
       ref={mainBoxRef}
       className="relative w-full transition-all duration-300 ease-in overflow-hidden"
