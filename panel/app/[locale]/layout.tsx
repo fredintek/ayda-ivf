@@ -13,7 +13,7 @@ import AppWrapper from "@/components/appWrapper/AppWrapper";
 const latoFont = Lato({
   variable: "--font-lato",
   subsets: ["latin"],
-  weight: "400",
+  weight: ["400", "100", "300", "700", "900"],
 });
 
 export const metadata: Metadata = {

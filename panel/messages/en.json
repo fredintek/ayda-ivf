@@ -30,5 +30,13 @@
   "OPTIONAL": "Optional",
   "IMAGE": "Image",
   "DISCLAIMER": "Disclaimer",
-  "ENTER_TEXT": "Enter Text"
+  "ENTER_TEXT": "Enter Text",
+  "TABLE_HEADERS": "Table header",
+  "HEADER": "Header",
+  "HEADER_TITLE": "Header title",
+  "ADD_HEADER": "Add headers",
+  "TABLE_ROWS": "Table rows",
+  "ENTER_VALUE": "Enter value",
+  "ADD_ROW": "Add Row",
+  "NO_HEADER_TEXT": "No header text!"
 }

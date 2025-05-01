@@ -30,50 +30,62 @@ const Menubar = ({ editor }: Props) => {
       {
         icon: Heading1,
         onClick: () => editor.chain().focus().toggleHeading({ level: 1 }).run(),
+        pressed: editor.isActive("heading", { level: 1 }),
       },
       {
         icon: Heading2,
         onClick: () => editor.chain().focus().toggleHeading({ level: 2 }).run(),
+        pressed: editor.isActive("heading", { level: 2 }),
       },
       {
         icon: Heading3,
         onClick: () => editor.chain().focus().toggleHeading({ level: 3 }).run(),
+        pressed: editor.isActive("heading", { level: 3 }),
       },
       {
         icon: Bold,
         onClick: () => editor.chain().focus().toggleBold().run(),
+        pressed: editor.isActive("bold"),
       },
       {
         icon: Italic,
         onClick: () => editor.chain().focus().toggleItalic().run(),
+        pressed: editor.isActive("italic"),
       },
       {
         icon: Strikethrough,
         onClick: () => editor.chain().focus().toggleStrike().run(),
+        pressed: editor.isActive("strike"),
       },
       {
         icon: List,
         onClick: () => editor.chain().focus().toggleBulletList().run(),
+        pressed: editor.isActive("link"),
       },
       {
         icon: ListOrdered,
         onClick: () => editor.chain().focus().toggleOrderedList().run(),
+        pressed: editor.isActive("orderedList"),
       },
       {
         icon: AlignLeft,
         onClick: () => editor.chain().focus().setTextAlign("left").run(),
+        pressed: editor.isActive("left"),
       },
       {
         icon: AlignCenter,
         onClick: () => editor.chain().focus().setTextAlign("center").run(),
+        pressed: editor.isActive("center"),
       },
       {
         icon: AlignRight,
         onClick: () => editor.chain().focus().setTextAlign("right").run(),
+        pressed: editor.isActive("right"),
       },
       {
         icon: Highlighter,
         onClick: () => editor.chain().focus().toggleHighlight().run(),
+        pressed: editor.isActive("highlight"),
       },
       {
         icon: LinkIcon,
@@ -88,6 +100,7 @@ const Menubar = ({ editor }: Props) => {
               .run();
           }
         },
+        pressed: editor.isActive("link"),
       },
     ],
     [editor]
@@ -149,7 +162,7 @@ export default Menubar;
         accept="image/*"
         ref={fileInputRef}
         onChange={handleFileChange}
-        className="hidden"
+        className="!hidden"
         multiple={false}
       /> */
 }

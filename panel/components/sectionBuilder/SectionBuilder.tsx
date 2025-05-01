@@ -62,6 +62,7 @@ const SectionBuilder = () => {
                       name={name}
                       restField={restField}
                       onRemove={() => remove(name)}
+                      form={form}
                     />
                   ))}
 

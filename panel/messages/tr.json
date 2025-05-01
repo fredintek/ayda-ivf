@@ -30,5 +30,13 @@
   "OPTIONAL": "İsteğe bağlı",
   "DISCLAIMER": "Sorumluluk reddi",
   "IMAGE": "Fotoğraf",
-  "ENTER_TEXT": "Metin Girin"
+  "ENTER_TEXT": "Metin Girin",
+  "TABLE_HEADERS": "Tablo başlığı",
+  "HEADER": "Başlık",
+  "HEADER_TITLE": "Başlık başlığı",
+  "ADD_HEADER": "Başlık ekle",
+  "TABLE_ROWS": "Tablo satırları",
+  "ENTER_VALUE": "Değer girin",
+  "ADD_ROW": "Satır ekle",
+  "NO_HEADER_TEXT": "Başlık metni yok!"
 }

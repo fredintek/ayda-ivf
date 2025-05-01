@@ -1,12 +1,13 @@
 "use client";
 import { DeleteOutlined, UploadOutlined } from "@ant-design/icons";
-import { Card, Form, Input, Space, Table, Tabs, Upload } from "antd";
-import React, { useState } from "react";
+import { Card, Form, Input, Space, Upload } from "antd";
+import React from "react";
 import { motion } from "framer-motion";
 import { useLocale, useTranslations } from "next-intl";
 import Richtext from "../richtext/Richtext";
+import DynamicTableEditor from "./DynamicTableEditor";
 
-const SectionCard = ({ name, restField, onRemove }: any) => {
+const SectionCard = ({ name, restField, onRemove, form }: any) => {
   const t = useTranslations();
   const locale = useLocale();
 
@@ -22,65 +23,7 @@ const SectionCard = ({ name, restField, onRemove }: any) => {
   ];
 
   const langValue = languages.find((item) => item.value === locale)?.value;
-  const langLabel = languages.find((item) => item.value === locale)?.label;
-
-  const [tableData, setTableData] = useState<
-    { key: string; [key: string]: string }[]
-  >([]);
-  const [columns, setColumns] = useState<any[]>([]);
-
-  const handleAddColumn = () => {
-    const newColKey = `col${columns.length + 1}`;
-    const newColumns = [
-      ...columns,
-      {
-        title: `Column ${columns.length + 1}`,
-        dataIndex: newColKey,
-        editable: true,
-      },
-    ];
-    setColumns(newColumns);
-    setTableData(
-      tableData.map((row) => ({
-        ...row,
-        [newColKey]: "",
-      }))
-    );
-  };
-
-  const handleAddRow = () => {
-    const newRow: any = { key: `${Date.now()}` };
-    columns.forEach((col) => {
-      newRow[col.dataIndex] = "";
-    });
-    setTableData([...tableData, newRow]);
-  };
-
-  const handleCellChange = (
-    rowKey: string,
-    dataIndex: string,
-    value: string
-  ) => {
-    const newData = tableData.map((row) => {
-      if (row.key === rowKey) {
-        return { ...row, [dataIndex]: value };
-      }
-      return row;
-    });
-    setTableData(newData);
-  };
-
-  const mergedColumns = columns.map((col) => ({
-    ...col,
-    render: (_: any, record: any) => (
-      <Input
-        value={record[col.dataIndex]}
-        onChange={(e) =>
-          handleCellChange(record.key, col.dataIndex, e.target.value)
-        }
-      />
-    ),
-  }));
+  // const langLabel = languages.find((item) => item.value === locale)?.label;
 
   return (
     <Card
@@ -112,7 +55,6 @@ const SectionCard = ({ name, restField, onRemove }: any) => {
           ]}
         >
           <Input
-            className="dynamic-section-title"
             placeholder={t("PLACEHOLDER_PREFIX", { name: t("TITLE") })}
             size="large"
           />
@@ -153,6 +95,8 @@ const SectionCard = ({ name, restField, onRemove }: any) => {
             })}
           />
         </Form.Item>
+
+        <DynamicTableEditor form={form} name={[name, "table"]} />
       </Space>
 
       {/* Image Upload */}
@@ -174,28 +118,6 @@ const SectionCard = ({ name, restField, onRemove }: any) => {
           </motion.button>
         </Upload>
       </Form.Item>
-
-      {/* Table Editor */}
-      {/* <Form.Item
-        {...restField}
-        name={[name, "tableData"]}
-        label="Table Data (optional)"
-        initialValue={tableData}
-      >
-        <>
-          <Space style={{ marginBottom: 16 }}>
-            <Button onClick={handleAddColumn}>Add Column</Button>
-            <Button onClick={handleAddRow}>Add Row</Button>
-          </Space>
-          <Table
-            bordered
-            dataSource={tableData}
-            columns={mergedColumns}
-            pagination={false}
-            size="small"
-          />
-        </>
-      </Form.Item> */}
     </Card>
   );
 };
