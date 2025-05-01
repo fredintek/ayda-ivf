@@ -5,7 +5,7 @@ interface InitialStateType {
 }
 
 const initialState: InitialStateType = {
-  isOpen: false,
+  isOpen: true,
 };
 
 const sideBarSlice = createSlice({

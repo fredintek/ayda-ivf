@@ -15,7 +15,8 @@ const DynamicTableEditor = ({
   const t = useTranslations();
 
   return (
-    <div className="">
+    <div className="my-6">
+      <p className="mb-4">{`${t("ADD_TABLE_DATA")} (${t("OPTIONAL")})`}</p>
       {/* Table Headers */}
       <Form.List name={[...name, "headers"]}>
         {(fields, { add, remove }) => (
