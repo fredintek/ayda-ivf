@@ -1,6 +1,6 @@
 "use client";
 import React from "react";
-import { Form, Input, Space, Table } from "antd";
+import { Form, Input, Table } from "antd";
 import { DeleteOutlined } from "@ant-design/icons";
 import { useTranslations } from "next-intl";
 import { motion } from "framer-motion";
@@ -23,24 +23,28 @@ const DynamicTableEditor = ({
           <div>
             <p className={`font-semibold mb-2`}>{t("TABLE_HEADERS")}</p>
             <div className="flex flex-wrap gap-x-3 gap-y-6">
-              {fields.map(({ key, name: fieldName, ...restField }) => (
-                <div key={key} className="flex items-center gap-x-1">
-                  <Form.Item
-                    {...restField}
-                    name={fieldName}
-                    rules={[
-                      {
-                        required: true,
-                        message: t("FIELD_IS_REQUIRED", { name: t("HEADER") }),
-                      },
-                    ]}
-                    className="!m-0"
-                  >
-                    <Input size="large" placeholder={t("HEADER_TITLE")} />
-                  </Form.Item>
-                  <DeleteOutlined onClick={() => remove(fieldName)} />
-                </div>
-              ))}
+              {fields.map(({ key, name: fieldName, ...restField }) => {
+                return (
+                  <div key={key} className="flex items-center gap-x-1">
+                    <Form.Item
+                      {...restField}
+                      name={fieldName}
+                      rules={[
+                        {
+                          required: true,
+                          message: t("FIELD_IS_REQUIRED", {
+                            name: t("HEADER"),
+                          }),
+                        },
+                      ]}
+                      className="!m-0"
+                    >
+                      <Input size="large" placeholder={t("HEADER_TITLE")} />
+                    </Form.Item>
+                    <DeleteOutlined onClick={() => remove(fieldName)} />
+                  </div>
+                );
+              })}
             </div>
             <motion.button
               type="button"
@@ -65,7 +69,8 @@ const DynamicTableEditor = ({
               {fields.map(({ key, name: rowIndex }) => (
                 <Form.Item className="!m-0" key={key} shouldUpdate>
                   {() => {
-                    const head = form.getFieldsValue()["sections"][name[0]];
+                    const head =
+                      form.getFieldsValue()["sections"][name[0]] || {};
                     const headers = head[name[1]]?.headers || [];
                     return (
                       <div className="flex items-center gap-2">
@@ -113,10 +118,10 @@ const DynamicTableEditor = ({
       </Form.List>
 
       {/* Table Preview */}
-      {/* <Form.Item shouldUpdate>
+      <Form.Item shouldUpdate>
         {() => {
-          const head = form.getFieldsValue()["sections"][name[0]];
-          const row = form.getFieldsValue()["sections"][name[0]];
+          const head = form.getFieldsValue()["sections"][name[0]] || {};
+          const row = form.getFieldsValue()["sections"][name[0]] || {};
 
           const headers = head[name[1]]?.headers || [];
           const rows = row[name[1]]?.rows || [];
@@ -132,7 +137,7 @@ const DynamicTableEditor = ({
               className="mt-4"
               size="small"
               bordered
-              columns={columns}
+              columns={columns || []}
               dataSource={rows.map((row: any, index: number) => ({
                 key: index,
                 ...row,
@@ -141,7 +146,7 @@ const DynamicTableEditor = ({
             />
           ) : null;
         }}
-      </Form.Item> */}
+      </Form.Item>
     </div>
   );
 };

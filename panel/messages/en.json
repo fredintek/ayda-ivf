@@ -34,10 +34,11 @@
   "TABLE_HEADERS": "Table header",
   "HEADER": "Header",
   "HEADER_TITLE": "Header title",
-  "ADD_HEADER": "Add headers",
+  "ADD_HEADER": "Add header",
   "TABLE_ROWS": "Table rows",
   "ENTER_VALUE": "Enter value",
   "ADD_ROW": "Add Row",
   "NO_HEADER_TEXT": "No header text!",
-  "ADD_TABLE_DATA": "Add table data"
+  "ADD_TABLE_DATA": "Add table data",
+  "EDIT_SECTION": "Edit Section"
 }

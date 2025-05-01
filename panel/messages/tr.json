@@ -39,5 +39,6 @@
   "ENTER_VALUE": "Değer girin",
   "ADD_ROW": "Satır ekle",
   "NO_HEADER_TEXT": "Başlık metni yok!",
-  "ADD_TABLE_DATA": "Tablo verilerini ekle"
+  "ADD_TABLE_DATA": "Tablo verilerini ekle",
+  "EDIT_SECTION": "Bölümü Düzenle"
 }

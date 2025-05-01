@@ -29,7 +29,7 @@ const SectionCard = ({ name, restField, onRemove, form }: any) => {
     <Card
       title={t("SECTION")}
       style={{ marginBottom: 24 }}
-      className="w-full max-w-[900px]"
+      className="w-full max-w-[1024px]"
       extra={
         <motion.button
           type="button"
@@ -105,7 +105,7 @@ const SectionCard = ({ name, restField, onRemove, form }: any) => {
         name={[name, "image"]}
         label={`${t("IMAGE")} (${t("OPTIONAL")})`}
         valuePropName="fileList"
-        getValueFromEvent={(e) => (Array.isArray(e) ? e : e?.fileList)}
+        getValueFromEvent={(e) => (Array.isArray(e) ? e : e.fileList)}
       >
         <Upload name="image" listType="picture" beforeUpload={() => false}>
           <motion.button

@@ -3,8 +3,6 @@ import React from "react";
 type Props = {};
 
 const tableData1 = {
-  rowCount: 5,
-  columnCount: 5,
   headers: [
     "Age of Lady",
     "IVF",
@@ -13,11 +11,35 @@ const tableData1 = {
     "Embryo Donation",
   ],
   rows: [
-    ["20-29", "76%", "82%", "85%", "86%"],
-    ["30-35", "73%", "77%", "85%", "86%"],
-    ["36-39", "60%", "69%", "84%", "85%"],
-    ["40+", "20%", "24%", "82%", "82%"],
-  ],
+    {
+      "Age of Lady": "20-29",
+      IVF: "76%",
+      "Sperm Donation": "82%",
+      "Egg Donation": "85%",
+      "Embryo Donation": "86%",
+    },
+    {
+      "Age of Lady": "30-35",
+      IVF: "73%",
+      "Sperm Donation": "77%",
+      "Egg Donation": "85%",
+      "Embryo Donation": "86%",
+    },
+    {
+      "Age of Lady": "36-39",
+      IVF: "60%",
+      "Sperm Donation": "69%",
+      "Egg Donation": "84%",
+      "Embryo Donation": "85%",
+    },
+    {
+      "Age of Lady": "40+",
+      IVF: "20%",
+      "Sperm Donation": "24%",
+      "Egg Donation": "82%",
+      "Embryo Donation": "82%",
+    },
+  ] as Array<Record<string, string>>,
 };
 
 const page = (props: Props) => {
@@ -73,12 +95,12 @@ const page = (props: Props) => {
                     key={rowIndex}
                     className="hover:bg-gray-50 transition-colors"
                   >
-                    {row.map((cell, colIndex) => (
+                    {tableData1.headers.map((header, headeridx) => (
                       <td
-                        key={colIndex}
+                        key={headeridx}
                         className="p-3 border-b border-gray-300"
                       >
-                        {cell}
+                        {row[header]}
                       </td>
                     ))}
                   </tr>

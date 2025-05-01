@@ -68,7 +68,11 @@ const Richtext = ({ id, placeholder, value, onChange }: Props) => {
       },
     },
     onUpdate: ({ editor }) => {
-      onChange?.(editor.getHTML());
+      const html = editor
+        .getHTML()
+        .replace(/<(\w+)(\s[^>]*)?>\s*(<br\s*\/?>)?\s*<\/\1>/gi, "")
+        .trim(); // this is to replace all empty tags with ""
+      onChange?.(html);
     },
     immediatelyRender: false,
   });
