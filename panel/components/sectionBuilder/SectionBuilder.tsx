@@ -6,6 +6,7 @@ import SectionCard from "./SectionCard";
 import { motion } from "framer-motion";
 import CustomFormRequiredMark from "../CustomFormRequiredMark";
 import { useTranslations } from "next-intl";
+import toast from "react-hot-toast";
 
 const latoFont = Lato({
   variable: "--font-lato",
@@ -18,6 +19,11 @@ const SectionBuilder = () => {
   const [form] = Form.useForm();
 
   const handleSubmit = (values: any) => {
+    if (!values.sections) {
+      toast.error(t("EMPTY_FORM_MESSAGE"));
+      return;
+    }
+
     const cleanedData = values.sections.map((section: any) => {
       const formattedSection: any = {
         title: section.title,
@@ -79,13 +85,6 @@ const SectionBuilder = () => {
               activeShadow: "none",
               hoverBorderColor: "none",
               activeBorderColor: "none",
-              colorErrorBorder: "transparent",
-              colorErrorOutline: "transparent",
-              colorErrorHover: "transparent",
-            },
-            Form: {
-              colorErrorBorder: "transparent",
-              colorErrorOutline: "transparent",
             },
           },
         }}
@@ -97,6 +96,12 @@ const SectionBuilder = () => {
           requiredMark={(label, info) => (
             <CustomFormRequiredMark label={label} info={info} />
           )}
+          onFinishFailed={({ errorFields }) => {
+            const errorMessage = errorFields
+              .map((item) => item.errors.join(", "))
+              .join(", ");
+            toast.error(errorMessage);
+          }}
         >
           <Form.List name="sections">
             {(fields, { add, remove }) => {
@@ -141,30 +146,3 @@ const SectionBuilder = () => {
 };
 
 export default SectionBuilder;
-
-// data from db= [
-//     {
-//         "title": {
-//             "en": "fvd"
-//         },
-//         "description": {
-//             "en": "<p>fdg</p>"
-//         },
-//         "table": {
-//             "headers": [
-//                 "name",
-//                 "age"
-//             ],
-//             "rows": [
-//                 {
-//                     "name": "Alfred",
-//                     "age": "20"
-//                 }
-//             ]
-//         },
-//         "image": "some-url",
-//         "disclaimer": {
-//             "en": "<p>gfhfhf</p>"
-//         }
-//     }
-// ]

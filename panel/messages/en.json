@@ -40,5 +40,9 @@
   "ADD_ROW": "Add Row",
   "NO_HEADER_TEXT": "No header text!",
   "ADD_TABLE_DATA": "Add table data",
-  "EDIT_SECTION": "Edit Section"
+  "EDIT_TABLE_DATA": "Edit table data",
+  "EDIT_SECTION": "Edit Section",
+  "SAVE_CHANGES": "Save Changes",
+  "TABLE_DATA_VIEW": "Table data view",
+  "EMPTY_FORM_MESSAGE": "Form is empty"
 }

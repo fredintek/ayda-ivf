@@ -15,7 +15,7 @@ const DynamicTableEditor = ({
   const t = useTranslations();
 
   return (
-    <div className="my-6">
+    <div className="">
       <p className="mb-4">{`${t("ADD_TABLE_DATA")} (${t("OPTIONAL")})`}</p>
       {/* Table Headers */}
       <Form.List name={[...name, "headers"]}>
@@ -118,35 +118,40 @@ const DynamicTableEditor = ({
       </Form.List>
 
       {/* Table Preview */}
-      <Form.Item shouldUpdate>
-        {() => {
-          const head = form.getFieldsValue()["sections"][name[0]] || {};
-          const row = form.getFieldsValue()["sections"][name[0]] || {};
+      <div className="mt-6">
+        <Form.Item className="!m-0" shouldUpdate>
+          {() => {
+            const head = form.getFieldsValue()["sections"][name[0]] || {};
+            const row = form.getFieldsValue()["sections"][name[0]] || {};
 
-          const headers = head[name[1]]?.headers || [];
-          const rows = row[name[1]]?.rows || [];
+            const headers = head[name[1]]?.headers || [];
+            const rows = row[name[1]]?.rows || [];
 
-          const columns = headers.map((header: string) => ({
-            title: header,
-            dataIndex: header,
-            key: header,
-          }));
+            const columns = headers.map((header: string) => ({
+              title: header,
+              dataIndex: header,
+              key: header,
+            }));
 
-          return rows.length && headers.length ? (
-            <Table
-              className="mt-4"
-              size="small"
-              bordered
-              columns={columns || []}
-              dataSource={rows.map((row: any, index: number) => ({
-                key: index,
-                ...row,
-              }))}
-              pagination={false}
-            />
-          ) : null;
-        }}
-      </Form.Item>
+            return rows.length && headers.length ? (
+              <>
+                <p className={`font-semibold`}>{t("TABLE_DATA_VIEW")}</p>
+                <Table
+                  className="mt-4"
+                  size="small"
+                  bordered
+                  columns={columns || []}
+                  dataSource={rows.map((row: any, index: number) => ({
+                    key: index,
+                    ...row,
+                  }))}
+                  pagination={false}
+                />
+              </>
+            ) : null;
+          }}
+        </Form.Item>
+      </div>
     </div>
   );
 };

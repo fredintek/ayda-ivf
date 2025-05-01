@@ -40,5 +40,9 @@
   "ADD_ROW": "Satır ekle",
   "NO_HEADER_TEXT": "Başlık metni yok!",
   "ADD_TABLE_DATA": "Tablo verilerini ekle",
-  "EDIT_SECTION": "Bölümü Düzenle"
+  "EDIT_SECTION": "Bölümü Düzenle",
+  "SAVE_CHANGES": "Değişiklikleri Kaydet",
+  "EDIT_TABLE_DATA": "Tablo verilerini düzenle",
+  "TABLE_DATA_VIEW": "Tablo veri görünümü",
+  "EMPTY_FORM_MESSAGE": "Form boş"
 }

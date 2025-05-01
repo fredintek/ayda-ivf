@@ -77,6 +77,13 @@ const Richtext = ({ id, placeholder, value, onChange }: Props) => {
     immediatelyRender: false,
   });
 
+  // 🔁 Sync editor content with updated prop value
+  useEffect(() => {
+    if (editor && value !== undefined && editor.getHTML() !== value) {
+      editor.commands.setContent(value || "", false);
+    }
+  }, [value, editor]);
+
   return (
     <div className="flex flex-col gap-1">
       <Menubar editor={editor} />

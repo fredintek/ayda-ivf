@@ -96,28 +96,28 @@ const SectionCard = ({ name, restField, onRemove, form }: any) => {
           />
         </Form.Item>
 
+        {/* Image Upload */}
+        <Form.Item
+          {...restField}
+          name={[name, "image"]}
+          label={`${t("IMAGE")} (${t("OPTIONAL")})`}
+          valuePropName="fileList"
+          getValueFromEvent={(e) => (Array.isArray(e) ? e : e.fileList)}
+        >
+          <Upload name="image" listType="picture" beforeUpload={() => false}>
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.9 }}
+              className="bg-transparent border hover:border-ayda-pink-dark text-ayda-gray-dark hover:text-ayda-pink-dark transition-colors duration-300 ease-in h-[39.6px] py-[7px] px-[11px] rounded-[8px] flex justify-center items-center gap-2"
+            >
+              <UploadOutlined />
+              <p className="font-medium">{t("CLICK_TO_UPLOAD")}</p>
+            </motion.button>
+          </Upload>
+        </Form.Item>
+
         <DynamicTableEditor form={form} name={[name, "table"]} />
       </Space>
-
-      {/* Image Upload */}
-      <Form.Item
-        {...restField}
-        name={[name, "image"]}
-        label={`${t("IMAGE")} (${t("OPTIONAL")})`}
-        valuePropName="fileList"
-        getValueFromEvent={(e) => (Array.isArray(e) ? e : e.fileList)}
-      >
-        <Upload name="image" listType="picture" beforeUpload={() => false}>
-          <motion.button
-            type="button"
-            whileTap={{ scale: 0.9 }}
-            className="bg-transparent border hover:border-ayda-pink-dark text-ayda-gray-dark hover:text-ayda-pink-dark transition-colors duration-300 ease-in h-[39.6px] py-[7px] px-[11px] rounded-[8px] flex justify-center items-center gap-2"
-          >
-            <UploadOutlined />
-            <p className="font-medium">{t("CLICK_TO_UPLOAD")}</p>
-          </motion.button>
-        </Upload>
-      </Form.Item>
     </Card>
   );
 };
