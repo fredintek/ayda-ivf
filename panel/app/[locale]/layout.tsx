@@ -52,3 +52,8 @@ export default async function RootLayout({
     </html>
   );
 }
+
+// static pages
+// 1. Analytics
+// 2. Users
+// 3. Home Page

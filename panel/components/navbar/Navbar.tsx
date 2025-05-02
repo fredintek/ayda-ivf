@@ -8,11 +8,13 @@ import { motion } from "framer-motion";
 import { useAppDispatch } from "@/redux/store";
 import { toggleSidebar } from "@/redux/slices/sidebar";
 import LanguageSwitcher from "./LanguageSwitcher";
+import { useTranslations } from "next-intl";
 
 type Props = {};
 
 const Navbar = (props: Props) => {
   const dispatch = useAppDispatch();
+  const t = useTranslations();
   const [openSwitcher, setOpenSwitcher] = useState<boolean>(false);
   const languageSwitcherRef = useRef<HTMLDivElement | null>(null);
 

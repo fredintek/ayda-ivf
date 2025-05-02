@@ -19,11 +19,13 @@ const SectionBuilder = () => {
   const [form] = Form.useForm();
 
   const handleSubmit = (values: any) => {
-    if (!values.sections) {
+    if (
+      !values.sections ||
+      (Array.isArray(values.sections) && !(values.sections.length > 0))
+    ) {
       toast.error(t("EMPTY_FORM_MESSAGE"));
       return;
     }
-
     const cleanedData = values.sections.map((section: any) => {
       const formattedSection: any = {
         title: section.title,

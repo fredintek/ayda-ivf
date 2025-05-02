@@ -9,6 +9,10 @@ module.exports = {
       fontFamily: {
         lato: ["var(--font-lato)", "sans-serif"],
       },
+      height: {
+        "screen-minus-60": "calc(100dvh - 60px)",
+        "screen-minus-120": "calc(100dvh - 120px)",
+      },
       colors: {
         "ayda-blue": "#98e0f2",
         "ayda-pink-dark": "#f46197",
@@ -21,6 +25,10 @@ module.exports = {
       },
       screens: {
         "breaking-900": "900px",
+        "breaking-500": "500px",
+      },
+      boxShadow: {
+        "card-1": "rgba(0, 0, 0, 0.16) 0px 1px 4px",
       },
     },
   },
