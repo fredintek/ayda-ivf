@@ -9,7 +9,7 @@ const page = (props: Props) => {
   const t = useTranslations();
 
   return (
-    <div className="min-h-full flex flex-col gap-10">
+    <div className="min-h-full flex flex-col gap-5 md:gap-10">
       <section className="h-full bg-white rounded-lg p-4 overflow-y-auto">
         <div className="grid breaking-500:grid-cols-2 lg:grid-cols-3 gap-4">
           {/* Users Card */}

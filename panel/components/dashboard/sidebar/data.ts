@@ -16,6 +16,11 @@ export const sidebarData: SidebarDataType[] = [
     subpages: null,
   },
   {
+    name: "Home",
+    slug: "home",
+    subpages: null,
+  },
+  {
     name: "About Us",
     slug: "about-us",
     subpages: [
@@ -81,12 +86,6 @@ export const sidebarData: SidebarDataType[] = [
     slug: "faq",
     subpages: null,
   },
-  {
-    name: "Communication",
-    slug: "communication",
-    subpages: null,
-  },
-
   {
     name: "Parent",
     slug: "parent",

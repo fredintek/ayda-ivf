@@ -23,20 +23,17 @@ const Sidebar = (props: Props) => {
   };
 
   return (
-    <div className="h-screen-minus-60 md:h-screen-minus-120 flex flex-col">
-      <div className="overflow-y-auto flex-1">
-        <div
-          className={`
-        fixed md:relative z-30 flex flex-col gap-4 bg-ayda-white
-        transition-all duration-300 ease-in
-        ${
+    <div
+      className={`h-screen-minus-60 md:h-screen-minus-120 flex flex-col gap-4 fixed md:relative z-30 bg-ayda-white
+        transition-all duration-300 ease-in ${
           sidebarState.isOpen
             ? "translate-x-0 md:w-[220px] md:p-4 md:visible"
             : "-translate-x-full md:w-0 md:p-0 md:invisible"
         }
-        w-[220px] p-4 md:translate-x-0
-      `}
-        >
+        w-[220px] p-4 md:translate-x-0`}
+    >
+      <div className="overflow-y-auto flex-1">
+        <div className="flex flex-col gap-4">
           {sidebarData?.map((data, idx: number) => (
             <SidebarLink
               key={idx}
@@ -50,8 +47,8 @@ const Sidebar = (props: Props) => {
       <div
         className={`transition-all duration-500 ease-in-out flex items-center ${
           sidebarState.isOpen
-            ? "translate-x-0 opacity-100 max-w-[220px] p-2"
-            : "-translate-x-full opacity-0 max-w-0 p-0"
+            ? "translate-x-0 opacity-100 max-w-[220px]"
+            : "-translate-x-full opacity-0 max-w-0"
         }`}
       >
         <motion.button
@@ -81,9 +78,11 @@ const Sidebar = (props: Props) => {
         <Modal
           onCancel={() => {
             setIsFormModalOpen(false);
+            form.resetFields();
           }}
           onClose={() => {
             setIsFormModalOpen(false);
+            form.resetFields();
           }}
           open={isFormModalOpen}
           footer={null}

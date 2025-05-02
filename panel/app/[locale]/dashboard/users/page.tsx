@@ -190,7 +190,7 @@ const page = (props: Props) => {
   }, [targetUser]);
 
   return (
-    <div className="min-h-full flex flex-col gap-10">
+    <div className="min-h-full flex flex-col gap-5 md:gap-10">
       <ConfigProvider
         theme={{
           token: {
