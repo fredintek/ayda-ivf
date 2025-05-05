@@ -11,10 +11,14 @@ import toast from "react-hot-toast";
 const latoFont = Lato({
   variable: "--font-lato",
   subsets: ["latin"],
-  weight: "400",
+  weight: ["400", "100", "300", "700", "900"],
 });
 
-const SectionBuilder = () => {
+type Props = {
+  pageId?: number;
+};
+
+const SectionBuilder = ({ pageId }: Props) => {
   const t = useTranslations();
   const [form] = Form.useForm();
 
@@ -68,6 +72,7 @@ const SectionBuilder = () => {
     });
 
     console.log("Final Data for DB:", cleanedData);
+    form.resetFields();
   };
 
   return (
@@ -139,7 +144,7 @@ const SectionBuilder = () => {
             whileTap={{ scale: 0.9 }}
             className="bg-ayda-pink-dark hover:bg-ayda-blue transition-colors duration-300 ease-in h-[39.6px] text-white py-[7px] px-[11px] rounded-[8px] flex justify-center items-center gap-2 mt-4"
           >
-            <p className="font-medium">{t("SAVE_SECTION")}</p>
+            <p className="font-medium">{t("SUBMIT")}</p>
           </motion.button>
         </Form>
       </ConfigProvider>

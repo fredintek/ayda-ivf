@@ -22,6 +22,21 @@ const Sidebar = (props: Props) => {
     console.log("cleaned values", values);
   };
 
+  const pageType = [
+    {
+      label: t("DEFAULT"),
+      value: "default",
+    },
+    {
+      label: t("FAQ"),
+      value: "faq",
+    },
+    {
+      label: t("TREATMENT"),
+      value: "treatment",
+    },
+  ];
+
   return (
     <div
       className={`h-screen-minus-60 md:h-screen-minus-120 flex flex-col gap-4 fixed md:relative z-30 bg-ayda-white
@@ -119,6 +134,29 @@ const Sidebar = (props: Props) => {
                   })}
                 />
               </Form.Item>
+
+              {/* Page Type */}
+              <Form.Item
+                rules={[
+                  {
+                    required: true,
+                    message: `${t("FIELD_IS_REQUIRED", {
+                      name: t("PAGE_TYPE"),
+                    })}`,
+                  },
+                ]}
+                label={t("PAGE_TYPE")}
+                name="pageType"
+              >
+                <Select
+                  size="large"
+                  placeholder={t("PLACEHOLDER_PREFIX", {
+                    name: t("PAGE_TYPE"),
+                  })}
+                  options={pageType}
+                />
+              </Form.Item>
+
               {/* Parent Page */}
               <Form.Item label={t("PARENT_PAGE")} name="parent">
                 <Select

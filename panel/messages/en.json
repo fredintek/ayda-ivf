@@ -79,5 +79,22 @@
   "LOCATION_SECTION": "Location section",
   "INFO_SECTION": "Info section",
   "ADDRESS": "Address",
-  "PHONE": "Phone"
+  "PHONE": "Phone",
+  "PAGE_TYPE": "Page Type",
+  "FAQ": "Faq",
+  "TREATMENT": "Treatment",
+  "DEFAULT": "Default",
+  "ADD_FAQ": "Add Faq",
+  "EDIT_FAQ": "Edit Faq",
+  "SUBMIT": "Submit",
+  "QUESTION": "Question",
+  "ANSWER": "Answer",
+  "PRICE_TYPE": "Price Type",
+  "PRICE": "Price",
+  "PUBLISH_PAGE": "Publish Page",
+  "PRICE_TYPE_EXAMPLE": "ex. (Yearly) ..",
+  "EURO": "euro",
+  "YES": "Yes",
+  "NO": "No",
+  "EDIT_PARENT_PAGE": "Edit Parent Page"
 }

@@ -12,12 +12,14 @@ import toast from "react-hot-toast";
 const latoFont = Lato({
   variable: "--font-lato",
   subsets: ["latin"],
-  weight: "400",
+  weight: ["400", "100", "300", "700", "900"],
 });
 
-type Props = {};
+type Props = {
+  defaultData?: any;
+};
 
-const SectionBuilderEdit = (props: Props) => {
+const SectionBuilderEdit = ({ defaultData }: Props) => {
   const t = useTranslations();
   const [form] = Form.useForm();
 

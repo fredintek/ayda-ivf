@@ -79,5 +79,22 @@
   "LOCATION_SECTION": "Konum bölümü",
   "INFO_SECTION": "Bilgi bölümü",
   "ADDRESS": "Adres",
-  "PHONE": "Telefon"
+  "PHONE": "Telefon",
+  "PAGE_TYPE": "Sayfa Türü",
+  "FAQ": "SSS",
+  "TREATMENT": "Tedavi",
+  "DEFAULT": "Varsayılan",
+  "ADD_FAQ": "SSS Ekle",
+  "EDIT_FAQ": "SSS'yi Düzenle",
+  "SUBMIT": "Gönder",
+  "QUESTION": "Soru",
+  "ANSWER": "Cevap",
+  "PRICE_TYPE": "Fiyat Türü",
+  "PRICE": "Fiyat",
+  "PUBLISH_PAGE": "Sayfayı Yayınla",
+  "PRICE_TYPE_EXAMPLE": "örn. (Yıllık) ..",
+  "EURO": "euro",
+  "YES": "Evet",
+  "NO": "Hayır",
+  "EDIT_PARENT_PAGE": "Üst Sayfayı Düzenle"
 }
