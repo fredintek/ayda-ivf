@@ -7,6 +7,14 @@ import dbCofig from './config/db.cofig';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import jwtConfig from './config/jwt.config';
 import { JwtModule } from '@nestjs/jwt';
+import { AuthModule } from './auth/auth.module';
+import { RoleGuard } from './auth/guards/role.guard';
+import { AccessTokenGuard } from './auth/guards/access-token.guard';
+import { APP_GUARD } from '@nestjs/core';
+import { AuthenticationGuard } from './auth/guards/authentication.guard';
+import { UserModule } from './user/user.module';
+import { MailModule } from './mail/mail.module';
+import mailConfig from './config/mail.config';
 
 const NODE_ENV_FILE = process.env.NODE_ENV ?? 'development';
 
@@ -15,7 +23,7 @@ const NODE_ENV_FILE = process.env.NODE_ENV ?? 'development';
     ConfigModule.forRoot({
       isGlobal: true,
       envFilePath: `.env.${NODE_ENV_FILE}`,
-      load: [appConfig, dbCofig, jwtConfig],
+      load: [appConfig, dbCofig, jwtConfig, mailConfig],
     }),
     TypeOrmModule.forRootAsync({
       inject: [ConfigService],
@@ -23,7 +31,7 @@ const NODE_ENV_FILE = process.env.NODE_ENV ?? 'development';
       useFactory: (configService: ConfigService) => ({
         type: 'mysql',
         autoLoadEntities: true,
-        synchronize: false,
+        synchronize: true,
         host: configService.get<string>('dbConfig.host'),
         port: +configService.get('dbConfig.port'),
         username: configService.get('dbConfig.username'),
@@ -44,8 +52,16 @@ const NODE_ENV_FILE = process.env.NODE_ENV ?? 'development';
         },
       }),
     }),
+    AuthModule,
+    UserModule,
+    MailModule,
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [
+    AppService,
+    RoleGuard,
+    AccessTokenGuard,
+    { provide: APP_GUARD, useClass: AuthenticationGuard },
+  ],
 })
 export class AppModule {}
