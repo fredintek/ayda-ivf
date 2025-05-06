@@ -129,7 +129,7 @@ const SectionBuilderEdit = ({ defaultData }: Props) => {
         }}
       >
         <Card
-          title={t("SECTION")}
+          title={t("EDIT_SECTION")}
           style={{ marginBottom: 24 }}
           className="w-full max-w-[1024px]"
         >

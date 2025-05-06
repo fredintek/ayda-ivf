@@ -28,7 +28,7 @@ const page = (props: Props) => {
             <div className="flex flex-col h-full justify-center items-center gap-2">
               <p className="text-3xl font-bold text-ayda-pink-dark">1,245</p>
               <p className="text-sm text-gray-500 capitalize">
-                {t("ACTIVE_THIS_MONTH")}
+                {t("ACTIVE_USERS")}
               </p>
             </div>
           </div>

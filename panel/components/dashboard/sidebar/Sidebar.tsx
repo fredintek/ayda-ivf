@@ -6,7 +6,15 @@ import { sidebarData } from "./data";
 import { motion } from "framer-motion";
 import { PlusOutlined } from "@ant-design/icons";
 import { useTranslations } from "next-intl";
-import { ConfigProvider, Form, Input, Modal, Select } from "antd";
+import {
+  ConfigProvider,
+  Form,
+  Input,
+  InputNumber,
+  Modal,
+  Select,
+  Switch,
+} from "antd";
 import CustomFormRequiredMark from "@/components/CustomFormRequiredMark";
 
 type Props = {};
@@ -26,10 +34,6 @@ const Sidebar = (props: Props) => {
     {
       label: t("DEFAULT"),
       value: "default",
-    },
-    {
-      label: t("FAQ"),
-      value: "faq",
     },
     {
       label: t("TREATMENT"),
@@ -101,6 +105,7 @@ const Sidebar = (props: Props) => {
           }}
           open={isFormModalOpen}
           footer={null}
+          centered
         >
           <div className="flex flex-col">
             <p className="uppercase font-bold mb-4 text-lg md:text-xl">
@@ -114,27 +119,6 @@ const Sidebar = (props: Props) => {
               layout="vertical"
               form={form}
             >
-              {/* Page Title */}
-              <Form.Item
-                rules={[
-                  {
-                    required: true,
-                    message: `${t("FIELD_IS_REQUIRED", {
-                      name: t("PAGE_TITLE"),
-                    })}`,
-                  },
-                ]}
-                label={t("PAGE_TITLE")}
-                name="title"
-              >
-                <Input
-                  size="large"
-                  placeholder={t("PLACEHOLDER_PREFIX", {
-                    name: t("PAGE_TITLE"),
-                  })}
-                />
-              </Form.Item>
-
               {/* Page Type */}
               <Form.Item
                 rules={[
@@ -158,7 +142,11 @@ const Sidebar = (props: Props) => {
               </Form.Item>
 
               {/* Parent Page */}
-              <Form.Item label={t("PARENT_PAGE")} name="parent">
+              <Form.Item
+                help={t("PARENT_PAGE_HELP_TEXT")}
+                label={t("PARENT_PAGE")}
+                name="parent"
+              >
                 <Select
                   size="large"
                   placeholder={t("PLACEHOLDER_PREFIX", {
@@ -167,6 +155,95 @@ const Sidebar = (props: Props) => {
                   allowClear
                   options={[]}
                 />
+              </Form.Item>
+
+              {/* Page Title */}
+              <Form.Item
+                rules={[
+                  {
+                    required: true,
+                    message: `${t("FIELD_IS_REQUIRED", {
+                      name: t("PAGE_TITLE"),
+                    })}`,
+                  },
+                ]}
+                label={t("PAGE_TITLE")}
+                name="title"
+              >
+                <Input
+                  size="large"
+                  placeholder={t("PLACEHOLDER_PREFIX", {
+                    name: t("PAGE_TITLE"),
+                  })}
+                />
+              </Form.Item>
+
+              {/* FOR TREATMENT */}
+              <Form.Item className="!m-0" shouldUpdate>
+                {() => {
+                  const pageType = form.getFieldsValue().pageType;
+                  if (pageType !== "treatment") return null;
+                  return (
+                    <div>
+                      {/* price */}
+                      <Form.Item
+                        name="price"
+                        label={`${t("PRICE")} (${t("EURO")})`}
+                        rules={[
+                          {
+                            required: true,
+                            message: `${t("FIELD_IS_REQUIRED", {
+                              name: t("PRICE"),
+                            })}`,
+                          },
+                        ]}
+                      >
+                        <InputNumber
+                          placeholder={t("PLACEHOLDER_PREFIX", {
+                            name: t("PRICE"),
+                          })}
+                          size="large"
+                          controls={false}
+                          className="!w-full"
+                        />
+                      </Form.Item>
+
+                      {/* price type */}
+                      <Form.Item
+                        name="priceType"
+                        label={t("PRICE_TYPE")}
+                        rules={[
+                          {
+                            required: true,
+                            message: `${t("FIELD_IS_REQUIRED", {
+                              name: t("PRICE_TYPE"),
+                            })}`,
+                          },
+                        ]}
+                      >
+                        <Input
+                          placeholder={`${t("PLACEHOLDER_PREFIX", {
+                            name: t("PRICE_TYPE"),
+                          })}, ${t("PRICE_TYPE_EXAMPLE")}`}
+                          size="large"
+                        />
+                      </Form.Item>
+
+                      {/* publish page */}
+                      <Form.Item
+                        name="isPublish"
+                        label={t("PUBLISH_PAGE")}
+                        valuePropName="checked"
+                        getValueFromEvent={(value) => value}
+                      >
+                        <Switch
+                          checkedChildren={t("YES")}
+                          unCheckedChildren={t("NO")}
+                        />
+                      </Form.Item>
+                    </div>
+                  );
+                }}
               </Form.Item>
             </Form>
             <motion.button

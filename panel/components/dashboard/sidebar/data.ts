@@ -91,18 +91,4 @@ export const sidebarData: SidebarDataType[] = [
     slug: "parent",
     subpages: null,
   },
-  {
-    name: "Parent with children",
-    slug: "parent-with-children",
-    subpages: [
-      {
-        name: "faq",
-        slug: "faq",
-      },
-      {
-        name: "treatment",
-        slug: "treatment",
-      },
-    ],
-  },
 ];
