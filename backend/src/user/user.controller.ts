@@ -1,10 +1,19 @@
-import { Body, Controller, Get, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  ParseIntPipe,
+  Patch,
+  Post,
+} from '@nestjs/common';
 import { UserService } from './providers/user.service';
 import { Roles } from 'src/auth/decorators/role.decorator';
 import { RoleType } from 'src/auth/enums/role-type.enum';
 import { CreateUserDto } from './dtos/createUser.dto';
-import { AuthType } from 'src/auth/enums/auth-type.enum';
-import { Auth } from 'src/auth/decorators/auth-decorator';
+import { PaginateDto } from 'src/common/pagination/dtos/paginate.dto';
+import { UpdateUserDto } from './dtos/updateUser.dto';
 
 @Controller('user')
 export class UserController {
@@ -15,16 +24,36 @@ export class UserController {
     private readonly userService: UserService,
   ) {}
 
-  @Get()
+  @Post('paginate')
   @Roles(RoleType.Viewer, RoleType.Editor, RoleType.Admin)
-  getAllUsers() {
-    return this.userService.getAllUsers();
+  getAllUsers(@Body() paginateDto: PaginateDto) {
+    return this.userService.getAllUsers(paginateDto);
   }
 
   @Post()
-  //   @Roles(RoleType.Admin)
-  @Auth(AuthType.None)
+  @Roles(RoleType.Admin)
   createUser(@Body() createUserDto: CreateUserDto) {
     return this.userService.createUser(createUserDto);
+  }
+
+  @Get(':userId')
+  @Roles(RoleType.Viewer, RoleType.Editor, RoleType.Admin)
+  getUserById(@Param('userId', ParseIntPipe) userId: number) {
+    return this.userService.getSingleUser(userId);
+  }
+
+  @Patch(':userId')
+  @Roles(RoleType.Admin)
+  updateUserById(
+    @Param('userId', ParseIntPipe) userId: number,
+    @Body() updateUserDto: UpdateUserDto,
+  ) {
+    return this.userService.updateUserById(userId, updateUserDto);
+  }
+
+  @Delete(':userId')
+  @Roles(RoleType.Admin)
+  deleteUserById(@Param('userId', ParseIntPipe) userId: number) {
+    return this.userService.deleteUserById(userId);
   }
 }

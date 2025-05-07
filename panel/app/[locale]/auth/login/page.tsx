@@ -8,6 +8,8 @@ import Password from "antd/es/input/Password";
 import React from "react";
 import { motion } from "framer-motion";
 import { useTranslations } from "next-intl";
+import { useLoginMutation } from "@/redux/api";
+import LoadingSpinner from "@/components/LoadingSpinner";
 
 type Props = {};
 
@@ -15,9 +17,16 @@ const page = (props: Props) => {
   const t = useTranslations();
   const [form] = Form.useForm();
 
-  const handleSubmit = (values: any) => {
-    console.log("values", values);
+  const [login, { isLoading: loginIsLoading }] = useLoginMutation();
+
+  const handleSubmit = async (values: any) => {
+    try {
+      await login({ email: values.email, password: values.password }).unwrap();
+    } catch (error) {
+      console.error(error);
+    }
   };
+
   return (
     <div className="bg-white relative max-w-[500px] w-[90%] flex flex-col rounded-lg shadow-shadow-2 bg-login-box p-3 border">
       <div className="p-3 rounded-lg grid place-items-center bg-white shadow-shadow-1 w-fit mx-auto mb-4">
@@ -108,6 +117,7 @@ const page = (props: Props) => {
             className="bg-ayda-pink-dark lg:hover:bg-ayda-blue transition-colors duration-300 ease-in h-[39.6px] text-white py-[7px] px-[11px] rounded-[8px] flex justify-center items-center gap-2"
           >
             <p className="font-medium">{t("LOGIN")}</p>
+            {loginIsLoading && <LoadingSpinner />}
           </motion.button>
         </Form>
       </ConfigProvider>

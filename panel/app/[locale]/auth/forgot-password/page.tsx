@@ -4,17 +4,55 @@ import { UnlockOutlined } from "@ant-design/icons";
 import { ConfigProvider, Form, Input } from "antd";
 import FormItem from "antd/es/form/FormItem";
 import { useTranslations } from "next-intl";
-import React from "react";
+import React, { useEffect } from "react";
+import { motion } from "framer-motion";
+import { useForgotPasswordMutation } from "@/redux/api";
+import LoadingSpinner from "@/components/LoadingSpinner";
+import { useRouter } from "@/i18n/navigation";
+import toast from "react-hot-toast";
+import { useAppDispatch } from "@/redux/store";
+import { setForgotPassword } from "@/redux/slices/authSlice";
+import { getErrorMessage } from "@/utils/helpers";
 
 type Props = {};
 
 const page = (props: Props) => {
   const t = useTranslations();
   const [form] = Form.useForm();
+  const router = useRouter();
+  const dispatch = useAppDispatch();
 
-  const handleSubmit = (values: any) => {
-    console.log("values", values);
+  const [
+    forgotPassword,
+    {
+      isLoading: forgotPasswordIsLoading,
+      isError: forgotPasswordIsError,
+      isSuccess: forgotPasswordIsSuccess,
+      error: forgotPasswordError,
+    },
+  ] = useForgotPasswordMutation();
+
+  const handleSubmit = async (values: any) => {
+    try {
+      await forgotPassword({ email: values.email }).unwrap();
+      dispatch(setForgotPassword(values.email));
+    } catch (error) {
+      console.error(error);
+    }
   };
+
+  useEffect(() => {
+    if (forgotPasswordIsSuccess) {
+      toast.success(t("CODE_SENT_TO_EMAIL"));
+      router.push("reset-password");
+    }
+
+    if (forgotPasswordIsError) {
+      const error = forgotPasswordError as any;
+      toast.error(getErrorMessage(error));
+    }
+  }, [forgotPasswordIsSuccess, forgotPasswordIsError, forgotPasswordError]);
+
   return (
     <div className="bg-white relative max-w-[500px] w-[90%] flex flex-col border rounded-lg shadow-shadow-2 bg-login-box p-3">
       <div className="p-3 rounded-lg grid place-items-center bg-white shadow-shadow-1 w-fit mx-auto mb-4">
@@ -72,9 +110,14 @@ const page = (props: Props) => {
               />
             </FormItem>
           </div>
-          <button className="bg-ayda-pink-dark lg:hover:bg-ayda-blue transition-colors duration-300 ease-in h-[39.6px] text-white py-[7px] px-[11px] rounded-[8px] flex justify-center items-center gap-2">
+          <motion.button
+            type="button"
+            onClick={() => form.submit()}
+            className="bg-ayda-pink-dark lg:hover:bg-ayda-blue transition-colors duration-300 ease-in h-[39.6px] text-white py-[7px] px-[11px] rounded-[8px] flex justify-center items-center gap-2"
+          >
             <p className="font-medium">{t("FORGOT_PASSWORD")}</p>
-          </button>
+            {forgotPasswordIsLoading && <LoadingSpinner />}
+          </motion.button>
         </Form>
       </ConfigProvider>
     </div>

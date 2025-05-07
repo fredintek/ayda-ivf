@@ -1,12 +1,18 @@
 "use client";
 import { Link } from "@/i18n/navigation";
+import { useGetAllUsersMutation } from "@/redux/api/userApiSlice";
 import { useTranslations } from "next-intl";
-import React from "react";
+import React, { useEffect } from "react";
 
 type Props = {};
 
 const page = (props: Props) => {
   const t = useTranslations();
+  const [getAllUsersFn, { data: getAllUsersData }] = useGetAllUsersMutation();
+
+  useEffect(() => {
+    getAllUsersFn({ paginate: false });
+  }, []);
 
   return (
     <div className="min-h-full flex flex-col gap-5 md:gap-10">
@@ -26,7 +32,9 @@ const page = (props: Props) => {
               </Link>
             </div>
             <div className="flex flex-col h-full justify-center items-center gap-2">
-              <p className="text-3xl font-bold text-ayda-pink-dark">1,245</p>
+              <p className="text-3xl font-bold text-ayda-pink-dark">
+                {getAllUsersData?.data?.length}
+              </p>
               <p className="text-sm text-gray-500 capitalize">
                 {t("ACTIVE_USERS")}
               </p>

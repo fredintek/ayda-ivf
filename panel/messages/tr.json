@@ -100,5 +100,9 @@
   "EDIT_PARENT_PAGE": "Üst Sayfayı Düzenle",
   "ADD_DATA": "Veri Ekle",
   "EDIT_DATA": "Verileri Düzenle",
-  "PARENT_PAGE_HELP_TEXT": "Bir sayfa seçmek bunu bir alt sayfa yapar; Üst bir sayfa oluşturmak için boş bırakın."
+  "PARENT_PAGE_HELP_TEXT": "Bir sayfa seçmek bunu bir alt sayfa yapar; Üst bir sayfa oluşturmak için boş bırakın.",
+  "CODE_SENT_TO_EMAIL": "Kod e-postanıza gönderildi",
+  "UPDATED_SUCCESSFULLY": "Başarıyla Güncellendi",
+  "CREATED_SUCCESSFULLY": "Başarıyla Oluşturuldu",
+  "DELETED_SUCCESSFULLY": "Başarıyla Silindi"
 }

@@ -3,6 +3,8 @@ import { DownOutlined, LogoutOutlined, UserOutlined } from "@ant-design/icons";
 import Image from "next/image";
 import React, { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
+import { useLogoutMutation } from "@/redux/api";
+import { useAppSelector } from "@/redux/store";
 
 type Props = {};
 
@@ -10,6 +12,17 @@ const ProfileDropDown = (props: Props) => {
   const [isOpen, setIsOpen] = useState(false);
   const profileDropdownRef = useRef<HTMLDivElement>(null);
   const profileDropdownControlRef = useRef<HTMLDivElement>(null);
+  const authState = useAppSelector((state) => state.auth);
+
+  const [logout] = useLogoutMutation();
+
+  const handleLogout = async () => {
+    try {
+      await logout(undefined).unwrap();
+    } catch (error) {
+      console.error(error);
+    }
+  };
 
   useEffect(() => {
     const handleClickOutside = (ev: MouseEvent) => {
@@ -49,7 +62,11 @@ const ProfileDropDown = (props: Props) => {
         </div>
 
         {/* username */}
-        <p className="text-xs md:text-sm">John Doe</p>
+        <p className="text-xs md:text-sm">
+          {authState.user?.firstname ||
+            authState.user?.lastname ||
+            authState.user?.email}
+        </p>
         {/* arrow down */}
         <DownOutlined className="text-ayda-gray-dark text-xs mt-[2px] md:mt-1" />
       </motion.div>
@@ -63,18 +80,19 @@ const ProfileDropDown = (props: Props) => {
             ? "rgba(0, 0, 0, 0.02) 0px 1px 3px 0px, rgba(27, 31, 35, 0.15) 0px 0px 0px 1px"
             : "none",
         }}
-        className={`transition-all duration-300 ease-in overflow-hidden absolute w-full top-full flex flex-col gap-2 z-50 bg-white`}
+        className={`transition-all duration-300 ease-in overflow-hidden absolute w-full min-w-[150px] max-w-[200px] top-full flex flex-col gap-2 z-50 bg-white`}
       >
-        <motion.div
+        {/* <motion.div
           whileTap={{ scale: 0.9 }}
           className="p-2 flex gap-3 items-center cursor-pointer hover:bg-ayda-pink-light hover:text-ayda-white transition-colors duration-300 ease-in text-xs md:text-sm"
         >
           <UserOutlined />
           <p>Profile</p>
-        </motion.div>
+        </motion.div> */}
 
         <motion.div
           whileTap={{ scale: 0.9 }}
+          onClick={handleLogout}
           className="p-2 flex gap-3 items-center cursor-pointer hover:bg-ayda-pink-light hover:text-ayda-white transition-colors duration-300 ease-in text-xs md:text-sm"
         >
           <LogoutOutlined />

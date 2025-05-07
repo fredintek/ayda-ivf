@@ -1,22 +1,72 @@
 "use client";
 import CustomFormRequiredMark from "@/components/CustomFormRequiredMark";
+import { useRouter } from "@/i18n/navigation";
+import { useResetPasswordMutation } from "@/redux/api";
+import { setForgotPassword } from "@/redux/slices/authSlice";
+import { useAppDispatch, useAppSelector } from "@/redux/store";
 import { ReloadOutlined } from "@ant-design/icons";
 import { ConfigProvider, Form, Input } from "antd";
 import FormItem from "antd/es/form/FormItem";
 import OTP from "antd/es/input/OTP";
 import Password from "antd/es/input/Password";
 import { useTranslations } from "next-intl";
-import React from "react";
+import React, { useEffect } from "react";
+import toast from "react-hot-toast";
+import { motion } from "framer-motion";
+import LoadingSpinner from "@/components/LoadingSpinner";
+import { getErrorMessage } from "@/utils/helpers";
 
 type Props = {};
 
 const page = (props: Props) => {
   const t = useTranslations();
   const [form] = Form.useForm();
+  const dispatch = useAppDispatch();
+  const authState = useAppSelector((state) => state.auth);
+  const router = useRouter();
 
-  const handleSubmit = (values: any) => {
-    console.log("values", values);
+  const [
+    resetPassword,
+    {
+      isLoading: resetPasswordIsLoading,
+      isError: resetPasswordIsError,
+      isSuccess: resetPasswordIsSuccess,
+      error: resetPasswordError,
+    },
+  ] = useResetPasswordMutation();
+
+  const handleSubmit = async (values: any) => {
+    try {
+      await resetPassword({
+        token: values.otp,
+        email: values.email,
+        password: values.password,
+      }).unwrap();
+      dispatch(setForgotPassword(""));
+    } catch (error) {
+      console.error(error);
+    }
   };
+
+  useEffect(() => {
+    if (authState.forgotPasswordEmail) {
+      form.setFieldsValue({
+        email: authState.forgotPasswordEmail,
+      });
+    }
+  }, [authState]);
+
+  useEffect(() => {
+    if (resetPasswordIsSuccess) {
+      toast.success(t("UPDATED_SUCCESSFULLY"));
+      router.replace("login");
+    }
+
+    if (resetPasswordIsError) {
+      const error = resetPasswordError as any;
+      toast.error(getErrorMessage(error));
+    }
+  }, [resetPasswordIsSuccess, resetPasswordIsError, resetPasswordError]);
 
   return (
     <div className="bg-white relative max-w-[500px] w-[90%] flex flex-col border rounded-lg shadow-shadow-2 bg-login-box p-3">
@@ -69,6 +119,7 @@ const page = (props: Props) => {
               className="bg-gray-200"
               placeholder={t("PLACEHOLDER_PREFIX", { name: t("EMAIL") })}
               size="large"
+              disabled
             />
           </FormItem>
 
@@ -139,9 +190,13 @@ const page = (props: Props) => {
             />
           </FormItem>
 
-          <button className="bg-ayda-pink-dark lg:hover:bg-ayda-blue transition-colors duration-300 ease-in h-[39.6px] text-white py-[7px] px-[11px] rounded-[8px] flex justify-center items-center gap-2">
+          <motion.button
+            whileTap={{ scale: 0.9 }}
+            className="bg-ayda-pink-dark lg:hover:bg-ayda-blue transition-colors duration-300 ease-in h-[39.6px] text-white py-[7px] px-[11px] rounded-[8px] flex justify-center items-center gap-2"
+          >
             <p className="font-medium">{t("RESET_PASSWORD")}</p>
-          </button>
+            {resetPasswordIsLoading && <LoadingSpinner />}
+          </motion.button>
         </Form>
       </ConfigProvider>
     </div>

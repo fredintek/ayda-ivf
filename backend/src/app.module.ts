@@ -14,6 +14,7 @@ import { APP_GUARD } from '@nestjs/core';
 import { AuthenticationGuard } from './auth/guards/authentication.guard';
 import { UserModule } from './user/user.module';
 import { MailModule } from './mail/mail.module';
+import { PaginationModule } from './common/pagination/pagination.module';
 import mailConfig from './config/mail.config';
 
 const NODE_ENV_FILE = process.env.NODE_ENV ?? 'development';
@@ -55,6 +56,7 @@ const NODE_ENV_FILE = process.env.NODE_ENV ?? 'development';
     AuthModule,
     UserModule,
     MailModule,
+    PaginationModule,
   ],
   controllers: [AppController],
   providers: [

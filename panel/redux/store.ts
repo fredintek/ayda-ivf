@@ -11,7 +11,8 @@ import {
 import createWebStorage from "redux-persist/lib/storage/createWebStorage";
 import { setupListeners } from "@reduxjs/toolkit/query";
 import { TypedUseSelectorHook, useDispatch, useSelector } from "react-redux";
-import { sidebarSlice } from "./slices";
+import { authSlice, sidebarSlice } from "./slices";
+import apiSlice from "./api";
 
 type NoopStorage = {
   getItem: (key: string) => Promise<null>;
@@ -45,7 +46,9 @@ const persistConfig = {
 
 // combine redusers for different slices
 const rootReducer = combineReducers({
+  [apiSlice.reducerPath]: apiSlice.reducer,
   sidebar: sidebarSlice,
+  auth: authSlice,
 });
 
 // persist reducer
@@ -59,8 +62,7 @@ const store = configureStore({
       serializableCheck: {
         ignoredActions: [FLUSH, REHYDRATE, PAUSE, PERSIST, PURGE, REGISTER],
       },
-    }),
-  // .concat(apiSlice.middleware),
+    }).concat(apiSlice.middleware),
 });
 
 // setup listeners for persisting redux state

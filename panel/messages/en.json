@@ -100,5 +100,9 @@
   "EDIT_PARENT_PAGE": "Edit Parent Page",
   "ADD_DATA": "Add Data",
   "EDIT_DATA": "Edit Data",
-  "PARENT_PAGE_HELP_TEXT": "Selecting a page makes this a subpage; leave empty to create a base page."
+  "PARENT_PAGE_HELP_TEXT": "Selecting a page makes this a subpage; leave empty to create a base page.",
+  "CODE_SENT_TO_EMAIL": "Code sent to your email",
+  "UPDATED_SUCCESSFULLY": "Updated Successfully",
+  "CREATED_SUCCESSFULLY": "Created Successfully",
+  "DELETED_SUCCESSFULLY": "Deleted Successfully"
 }

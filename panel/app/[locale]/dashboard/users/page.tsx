@@ -13,6 +13,15 @@ import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { useTranslations } from "next-intl";
 import CustomFormRequiredMark from "@/components/CustomFormRequiredMark";
+import {
+  useCreateUserMutation,
+  useDeleteUserMutation,
+  useGetAllUsersMutation,
+  useUpdateUserMutation,
+} from "@/redux/api/userApiSlice";
+import toast from "react-hot-toast";
+import { useAppSelector } from "@/redux/store";
+import { getErrorMessage } from "@/utils/helpers";
 
 type Props = {};
 
@@ -90,13 +99,53 @@ const page = (props: Props) => {
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const [form] = Form.useForm();
   const [targetUser, setTargetUser] = useState<any | null>(null);
+  const [page, setPage] = useState(1);
+  const [getAllUsersFn, { data: getAllUsersData }] = useGetAllUsersMutation();
+  const authState = useAppSelector((state) => state.auth);
 
-  const handleSubmit = (values: any) => {
+  // UPDATE USER
+  const [
+    updateUser,
+    {
+      isLoading: updateUserIsLoading,
+      isError: updateUserIsError,
+      isSuccess: updateUserIsSuccess,
+      error: updateUserError,
+    },
+  ] = useUpdateUserMutation();
+
+  // CREATE USER
+  const [
+    createUser,
+    {
+      isLoading: createUserIsLoading,
+      isError: createUserIsError,
+      isSuccess: createUserIsSuccess,
+      error: createUserError,
+    },
+  ] = useCreateUserMutation();
+
+  // DELETE USER
+  const [
+    deleteUser,
+    {
+      isLoading: deleteUserIsLoading,
+      isError: deleteUserIsError,
+      isSuccess: deleteUserIsSuccess,
+      error: deleteUserError,
+    },
+  ] = useDeleteUserMutation();
+
+  const handleSubmit = async (values: any) => {
     const cleanedValues = Object.fromEntries(
       Object.entries(values).filter(([_, value]) => value)
     );
 
-    console.log("cleaned values", cleanedValues);
+    if (targetUser) {
+      await updateUser({ userId: targetUser.id, body: cleanedValues }).unwrap();
+    } else {
+      await createUser(cleanedValues).unwrap();
+    }
   };
 
   const userColumn = [
@@ -146,17 +195,20 @@ const page = (props: Props) => {
             >
               <EditOutlined />
             </motion.div>
-            <Popconfirm
-              title={t("ARE_YOU_SURE")}
-              onConfirm={() => console.log("hello")}
-            >
-              <motion.div
-                whileTap={{ scale: 0.9 }}
-                className="cursor-pointer hover:text-ayda-pink-dark"
+
+            {authState.user?.id === record.id ? null : (
+              <Popconfirm
+                title={t("ARE_YOU_SURE")}
+                onConfirm={() => deleteUser(record.id)}
               >
-                <DeleteOutlined />
-              </motion.div>
-            </Popconfirm>
+                <motion.div
+                  whileTap={{ scale: 0.9 }}
+                  className="cursor-pointer hover:text-ayda-pink-dark"
+                >
+                  <DeleteOutlined />
+                </motion.div>
+              </Popconfirm>
+            )}
           </div>
         );
       },
@@ -189,6 +241,48 @@ const page = (props: Props) => {
     }
   }, [targetUser]);
 
+  useEffect(() => {
+    getAllUsersFn({ page });
+  }, [page]);
+
+  useEffect(() => {
+    if (updateUserIsSuccess) {
+      toast.success(t("UPDATED_SUCCESSFULLY"));
+      setIsModalOpen(false);
+      getAllUsersFn({ page });
+    }
+
+    if (updateUserIsError) {
+      const error = deleteUserError as any;
+      toast.error(getErrorMessage(error));
+    }
+  }, [updateUserIsSuccess, updateUserIsError, updateUserError]);
+
+  useEffect(() => {
+    if (createUserIsSuccess) {
+      toast.success(t("CREATED_SUCCESSFULLY"));
+      setIsModalOpen(false);
+      getAllUsersFn({ page });
+    }
+
+    if (createUserIsError) {
+      const error = deleteUserError as any;
+      toast.error(getErrorMessage(error));
+    }
+  }, [createUserIsSuccess, createUserIsError, createUserError]);
+
+  useEffect(() => {
+    if (deleteUserIsSuccess) {
+      toast.success(t("DELETED_SUCCESSFULLY"));
+      getAllUsersFn({ page });
+    }
+
+    if (deleteUserIsError) {
+      const error = deleteUserError as any;
+      toast.error(getErrorMessage(error));
+    }
+  }, [deleteUserIsSuccess, deleteUserIsError, deleteUserError]);
+
   return (
     <div className="min-h-full flex flex-col gap-5 md:gap-10">
       <ConfigProvider
@@ -217,7 +311,23 @@ const page = (props: Props) => {
             </motion.button>
           </div>
 
-          <Table columns={userColumn} dataSource={userData} />
+          <Table
+            columns={userColumn}
+            dataSource={
+              getAllUsersData?.data?.map((user: any) => ({
+                ...user,
+                key: user.id || user._id,
+              })) || []
+            }
+            pagination={{
+              current: getAllUsersData?.meta?.page || 1,
+              pageSize: getAllUsersData?.meta?.limit || 15,
+              total: getAllUsersData?.meta?.total || 0,
+              onChange: (page, pageSize) => {
+                setPage(page);
+              },
+            }}
+          />
         </section>
 
         {/* user modal */}
@@ -237,7 +347,7 @@ const page = (props: Props) => {
         >
           <div className="flex flex-col">
             <p className="uppercase font-bold mb-4 text-lg md:text-xl">
-              {t("ADD_USER")}
+              {targetUser ? t("EDIT_USER") : t("ADD_USER")}
             </p>
             <Form
               requiredMark={(label, info) => (
@@ -331,11 +441,11 @@ const page = (props: Props) => {
               whileTap={{ scale: 0.9 }}
               className="bg-ayda-pink-dark hover:bg-ayda-blue transition-colors duration-300 ease-in h-[39.6px] text-white py-[7px] px-[11px] rounded-[8px] flex justify-center items-center gap-2"
             >
-              {true && (
-                <div className="animate-spin border-t-2 border-white border-solid rounded-full w-4 h-4" />
-              )}
-
               <p className="font-medium">{t("ADD_USER")}</p>
+              {createUserIsLoading ||
+                (updateUserIsLoading && (
+                  <div className="animate-spin border-t-2 border-white border-solid rounded-full w-4 h-4" />
+                ))}
             </motion.button>
           </div>
         </Modal>
