@@ -15,6 +15,9 @@ import { AuthenticationGuard } from './auth/guards/authentication.guard';
 import { UserModule } from './user/user.module';
 import { MailModule } from './mail/mail.module';
 import { PaginationModule } from './common/pagination/pagination.module';
+import { PageModule } from './page/page.module';
+import { SectionModule } from './section/section.module';
+import { TreatmentModule } from './treatment/treatment.module';
 import mailConfig from './config/mail.config';
 
 const NODE_ENV_FILE = process.env.NODE_ENV ?? 'development';
@@ -57,6 +60,9 @@ const NODE_ENV_FILE = process.env.NODE_ENV ?? 'development';
     UserModule,
     MailModule,
     PaginationModule,
+    PageModule,
+    SectionModule,
+    TreatmentModule,
   ],
   controllers: [AppController],
   providers: [
