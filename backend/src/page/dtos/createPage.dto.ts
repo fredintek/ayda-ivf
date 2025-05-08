@@ -1,26 +1,43 @@
-// dto/create-page.dto.ts
+import {
+  IsBoolean,
+  IsEnum,
+  IsNotEmpty,
+  IsNumber,
+  IsOptional,
+  ValidateNested,
+} from 'class-validator';
+import { Type } from 'class-transformer';
 import { PageTypeEnum, TranslatableText } from '../page.entity';
-
+import { IsTranslatableText } from 'src/utils/helpers';
 export class CreateTreatmentDto {
+  @IsNotEmpty()
+  @IsNumber()
   price: number;
-  priceType: string;
+
+  @IsNotEmpty()
+  @IsTranslatableText()
+  priceType: TranslatableText;
+
+  @IsOptional()
+  @IsBoolean()
   isPublish: boolean;
 }
 
-export class CreateSectionDto {
-  title: TranslatableText;
-  description: TranslatableText;
-  disclaimer?: TranslatableText;
-  image?: string[];
-  table?: {
-    headers: string[];
-    rows: Record<string, any>[];
-  };
-}
-
 export class CreatePageDto {
+  @IsNotEmpty()
+  @IsTranslatableText()
   title: TranslatableText;
+
+  @IsNotEmpty()
+  @IsEnum(PageTypeEnum)
   type: PageTypeEnum;
+
+  @IsOptional()
+  @IsNumber()
   parentPageId?: number;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => CreateTreatmentDto)
   treatment?: CreateTreatmentDto;
 }

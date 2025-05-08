@@ -1,4 +1,9 @@
 import slugify from 'slugify';
+import {
+  SUPPORTED_LANGUAGES,
+  SupportedLanguage,
+} from 'src/constants/supportedLanguages';
+import { Home } from 'src/home/home.entity';
 import { Section } from 'src/section/section.entity';
 import { Treatment } from 'src/treatment/treatment.entity';
 import {
@@ -19,9 +24,10 @@ export enum PageTypeEnum {
   DEFAULT = 'default',
   FAQ = 'faq',
   TREATMENT = 'treatment',
+  HOME = 'home',
 }
 
-export type TranslatableText = Record<string, string>; // { "en": "title", "tr": "başlık" }
+export type TranslatableText = Partial<Record<SupportedLanguage, string>>; // { "en": "title", "tr": "başlık" }
 
 @Entity()
 export class Page {
@@ -54,6 +60,11 @@ export class Page {
   @OneToMany(() => Page, (subPages) => subPages.parentPage)
   subPages: Page[];
 
+  // home
+  @OneToOne(() => Home, (home) => home.page, { cascade: true })
+  @JoinColumn() // This side owns the relationship therefore holds the foreign key
+  home: Home;
+
   //   sections
   @OneToMany(() => Section, (section) => section.page, { cascade: true })
   sections: Section[];
@@ -72,8 +83,18 @@ export class Page {
   @BeforeInsert()
   @BeforeUpdate()
   generateSlug() {
-    if (!this.slug) {
-      this.slug = slugify(this.title.en, { lower: true, trim: true });
+    if (!this.slug && this.title) {
+      for (const lang of SUPPORTED_LANGUAGES) {
+        const title = this.title[lang];
+        if (title) {
+          this.slug = slugify(title, { lower: true, trim: true });
+          break;
+        }
+      }
+      // fallback if none found
+      if (!this.slug) {
+        this.slug = slugify(`page-${Date.now()}`, { lower: true });
+      }
     }
   }
 }

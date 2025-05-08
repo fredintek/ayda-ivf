@@ -6,13 +6,18 @@ export type SidebarDataType = {
 
 export const sidebarData: SidebarDataType[] = [
   {
-    name: "Analytics",
+    name: "Dashboard",
     slug: "analytics",
     subpages: null,
   },
   {
     name: "Users",
     slug: "users",
+    subpages: null,
+  },
+  {
+    name: "Pages",
+    slug: "pages",
     subpages: null,
   },
   {

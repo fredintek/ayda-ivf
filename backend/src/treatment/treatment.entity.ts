@@ -1,4 +1,4 @@
-import { Page } from 'src/page/page.entity';
+import { Page, TranslatableText } from 'src/page/page.entity';
 import { Column, Entity, OneToOne, PrimaryGeneratedColumn } from 'typeorm';
 
 @Entity()
@@ -12,8 +12,11 @@ export class Treatment {
   @Column({ type: 'decimal', precision: 10, scale: 2, nullable: false })
   price: number;
 
-  @Column({ type: 'varchar', nullable: false, length: 30 })
-  priceType: string;
+  @Column({
+    type: 'simple-json',
+    nullable: false,
+  })
+  priceType: TranslatableText;
 
   @Column({ type: 'boolean', nullable: false, default: false })
   isPublish: boolean;

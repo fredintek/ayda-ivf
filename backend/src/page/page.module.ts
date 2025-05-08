@@ -5,10 +5,11 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { Section } from 'src/section/section.entity';
 import { Treatment } from 'src/treatment/treatment.entity';
 import { Page } from './page.entity';
+import { Home } from 'src/home/home.entity';
 
 @Module({
   controllers: [PageController],
   providers: [PageService],
-  imports: [TypeOrmModule.forFeature([Section, Treatment, Page])],
+  imports: [TypeOrmModule.forFeature([Section, Treatment, Page, Home])],
 })
 export class PageModule {}

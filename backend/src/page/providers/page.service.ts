@@ -1,10 +1,17 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  HttpException,
+  Injectable,
+  NotFoundException,
+  RequestTimeoutException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Page, PageTypeEnum } from '../page.entity';
-import { Repository } from 'typeorm';
+import { Page, PageTypeEnum, TranslatableText } from '../page.entity';
+import { DataSource, IsNull, Not, Repository } from 'typeorm';
 import { Section } from 'src/section/section.entity';
 import { Treatment } from 'src/treatment/treatment.entity';
 import { CreatePageDto } from '../dtos/createPage.dto';
+import { normalizeTranslatableText } from 'src/utils/helpers';
 
 @Injectable()
 export class PageService {
@@ -26,40 +33,123 @@ export class PageService {
      */
     @InjectRepository(Treatment)
     private readonly treatmentRepo: Repository<Treatment>,
+
+    /**
+     * Injecting datasource
+     */
+    private readonly datasource: DataSource,
   ) {}
 
   public async createPage(createPageDto: CreatePageDto) {
-    // firstly create base page
-    const page = new Page();
-    page.title = createPageDto.title;
-    page.type = createPageDto.type;
+    const queryRunner = this.datasource.createQueryRunner();
 
-    // check if parent page was provided
-    if (createPageDto.parentPageId) {
-      const parent = await this.pageRepo.findOne({
-        where: { id: createPageDto.parentPageId },
+    try {
+      await queryRunner.connect();
+      await queryRunner.startTransaction();
+
+      // check if type is treatment and then stop process
+      if (
+        createPageDto.type === PageTypeEnum.TREATMENT &&
+        !createPageDto.treatment
+      ) {
+        throw new BadRequestException(
+          'Treatment data is required for treatment pages.',
+        );
+      }
+
+      // firstly create base page
+      const page = queryRunner.manager.create(Page, {
+        title: normalizeTranslatableText(createPageDto.title),
+        type: createPageDto.type,
       });
-      if (!parent) throw new NotFoundException('Parent page not found');
-      page.parentPage = parent;
+
+      // check if parent page was provided
+      if (createPageDto.parentPageId) {
+        const parent = await queryRunner.manager.findOne(Page, {
+          where: { id: createPageDto.parentPageId },
+        });
+        if (!parent) throw new NotFoundException('Parent page not found');
+        page.parentPage = parent;
+      }
+
+      // now saving base page
+      const savedPage = await queryRunner.manager.save(page);
+
+      // secondly if it's treatment page create the treatment
+      if (
+        createPageDto.type === PageTypeEnum.TREATMENT &&
+        createPageDto.treatment
+      ) {
+        const treatment = queryRunner.manager.create(Treatment, {
+          priceType: normalizeTranslatableText(
+            createPageDto.treatment.priceType,
+          ),
+          price: createPageDto.treatment.price,
+          isPublish: createPageDto.treatment.isPublish,
+          page: savedPage,
+        });
+
+        await queryRunner.manager.save(treatment);
+        await queryRunner.commitTransaction();
+        return savedPage;
+      }
+    } catch (error) {
+      await queryRunner.rollbackTransaction();
+      throw new HttpException(error.message, error.status || 500);
+    } finally {
+      try {
+        // release connection
+        await queryRunner.release();
+      } catch (error) {
+        throw new RequestTimeoutException(
+          'Could not release connection transaction',
+          { description: String(error) },
+        );
+      }
     }
+  }
 
-    // now saving base page
-    const savedPage = await this.pageRepo.save(page);
+  // get all pages
+  public async getAllPages() {
+    const pages = await this.pageRepo.find({
+      relations: ['subPages', 'sections', 'home', 'treatment', 'parentPage'],
+      order: { id: 'ASC' },
+    });
 
-    // secondly if it's treatment page create the treatment
-    if (
-      createPageDto.type === PageTypeEnum.TREATMENT &&
-      createPageDto.treatment
-    ) {
-      const treatment = new Treatment();
-      treatment.priceType = createPageDto.treatment.priceType;
-      treatment.price = createPageDto.treatment.price;
-      treatment.isPublish = createPageDto.treatment.isPublish;
-      treatment.page = savedPage;
+    return {
+      message: 'Fetched all pages successfully.',
+      totalCount: pages.length,
+      data: pages,
+    };
+  }
 
-      await this.treatmentRepo.save(treatment);
-    }
+  // get all base pages
+  public async getAllBasePages() {
+    const pages = await this.pageRepo.find({
+      where: { parentPage: IsNull() },
+      relations: ['subPages', 'sections', 'home', 'treatment'],
+      order: { id: 'ASC' },
+    });
 
-    return savedPage;
+    return {
+      message: 'Fetched all base pages successfully.',
+      totalCount: pages.length,
+      data: pages,
+    };
+  }
+
+  // get all sub pages
+  public async getAllSubPages() {
+    const pages = await this.pageRepo.find({
+      where: { parentPage: Not(IsNull()) },
+      relations: ['parentPage', 'sections', 'treatment'],
+      order: { id: 'ASC' },
+    });
+
+    return {
+      message: 'Fetched all sub pages successfully.',
+      totalCount: pages.length,
+      data: pages,
+    };
   }
 }
