@@ -1,4 +1,11 @@
-import { Body, Controller, Get, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  ParseIntPipe,
+  Post,
+} from '@nestjs/common';
 import { Roles } from 'src/auth/decorators/role.decorator';
 import { RoleType } from 'src/auth/enums/role-type.enum';
 import { PageService } from './providers/page.service';
@@ -37,5 +44,17 @@ export class PageController {
   @Auth(AuthType.None)
   getAllSubPages() {
     return this.pageService.getAllSubPages();
+  }
+
+  @Get('id/:pageId')
+  @Auth(AuthType.None)
+  getSinglePage(@Param('pageId', ParseIntPipe) pageId: number) {
+    return this.pageService.getSinglePage(pageId);
+  }
+
+  @Get('slug/:slug')
+  @Auth(AuthType.None)
+  getPageBySlug(@Param('slug') slug: string) {
+    return this.pageService.getPageBySlug(slug);
   }
 }

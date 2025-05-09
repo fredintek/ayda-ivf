@@ -107,14 +107,14 @@ const Hero = (props: Props) => {
           <Form.Item
             name="openingHoursWeekends"
             label={t("OPENING_HOURS_WEEKENDS")}
-            rules={[
-              {
-                required: true,
-                message: t("FIELD_IS_REQUIRED", {
-                  name: t("OPENING_HOURS_WEEKENDS"),
-                }),
-              },
-            ]}
+            // rules={[
+            //   {
+            //     required: true,
+            //     message: t("FIELD_IS_REQUIRED", {
+            //       name: t("OPENING_HOURS_WEEKENDS"),
+            //     }),
+            //   },
+            // ]}
           >
             <Input size="large" placeholder={t("EG_SAT_SUN_10AM_2PM")} />
           </Form.Item>
@@ -125,14 +125,14 @@ const Hero = (props: Props) => {
             label={t("HERO_IMAGES")}
             valuePropName="fileList"
             getValueFromEvent={(e) => (Array.isArray(e) ? e : e?.fileList)}
-            rules={[
-              {
-                required: true,
-                message: t("FIELD_IS_REQUIRED", {
-                  name: t("HERO_IMAGES"),
-                }),
-              },
-            ]}
+            // rules={[
+            //   {
+            //     required: true,
+            //     message: t("FIELD_IS_REQUIRED", {
+            //       name: t("HERO_IMAGES"),
+            //     }),
+            //   },
+            // ]}
           >
             <Upload listType="picture" beforeUpload={() => false} multiple>
               <motion.button

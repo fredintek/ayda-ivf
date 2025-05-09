@@ -152,4 +152,34 @@ export class PageService {
       data: pages,
     };
   }
+
+  // get single page
+  public async getSinglePage(pageId: number) {
+    const targetPage = this.pageRepo.findOne({
+      where: {
+        id: pageId,
+      },
+    });
+
+    if (!targetPage) {
+      throw new NotFoundException('page does not exists');
+    }
+
+    return targetPage;
+  }
+
+  // get single page
+  public async getPageBySlug(slug: string) {
+    const targetPage = this.pageRepo.findOne({
+      where: {
+        slug,
+      },
+    });
+
+    if (!targetPage) {
+      throw new NotFoundException('page does not exists');
+    }
+
+    return targetPage;
+  }
 }
