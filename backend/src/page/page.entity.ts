@@ -71,11 +71,17 @@ export class Page {
   home: Home;
 
   //   sections
-  @OneToMany(() => Section, (section) => section.page, { cascade: true })
+  @OneToMany(() => Section, (section) => section.page, {
+    cascade: true,
+    onDelete: 'SET NULL',
+  })
   sections: Section[];
 
   // treatments
-  @OneToOne(() => Treatment, (treatment) => treatment.page, { cascade: true })
+  @OneToOne(() => Treatment, (treatment) => treatment.page, {
+    cascade: true,
+    onDelete: 'SET NULL',
+  })
   @JoinColumn() // This side owns the relationship therefore holds the foreign key
   treatment: Treatment;
 
