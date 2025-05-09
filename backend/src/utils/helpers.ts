@@ -4,12 +4,18 @@ import {
   ValidationArguments,
   ValidationOptions,
 } from 'class-validator';
+import { join } from 'path';
 import { SUPPORTED_LANGUAGES } from 'src/constants/supportedLanguages';
 import { TranslatableText } from 'src/page/page.entity';
+import { promises as fsPromises, existsSync, mkdirSync } from 'fs';
+import * as path from 'path';
+import { unlink } from 'fs/promises';
 
 export const normalizeTranslatableText = (
-  text: TranslatableText,
+  text: TranslatableText | undefined,
 ): TranslatableText => {
+  if (!text) return {};
+
   const firstAvailable = SUPPORTED_LANGUAGES.find((lang) => text[lang]);
   if (!firstAvailable) return {};
 
@@ -21,6 +27,21 @@ export const normalizeTranslatableText = (
   }
 
   return normalized;
+};
+
+export const mergeTranslatableText = (
+  original: TranslatableText = {},
+  update: TranslatableText = {},
+): TranslatableText => {
+  const result: TranslatableText = { ...original };
+
+  for (const lang of SUPPORTED_LANGUAGES) {
+    if (update[lang] !== undefined && update[lang] !== null) {
+      result[lang] = update[lang];
+    }
+  }
+
+  return result;
 };
 
 // Custom validator to check all values in an object are non-empty strings
@@ -57,7 +78,7 @@ export function IsTranslatableText(validationOptions?: ValidationOptions) {
           );
         },
         defaultMessage(_args: ValidationArguments) {
-          return `Title must contain at least one valid language from: ${SUPPORTED_LANGUAGES.join(
+          return `${_args.property} must contain at least one valid language from: ${SUPPORTED_LANGUAGES.join(
             ', ',
           )}, with non-empty string values.`;
         },
@@ -65,3 +86,76 @@ export function IsTranslatableText(validationOptions?: ValidationOptions) {
     });
   };
 }
+
+// upload file or files to uploads file system
+export const uploadFileToSystem = async (
+  fileOrFiles: Express.Multer.File | Express.Multer.File[],
+): Promise<string[]> => {
+  try {
+    const uploadDir = join(process.cwd(), 'uploads');
+
+    // Ensure the directory exists
+    if (!existsSync(uploadDir)) {
+      mkdirSync(uploadDir, { recursive: true });
+    }
+
+    const saveFile = async (file: Express.Multer.File): Promise<string> => {
+      const filename = `${Date.now()}-${path.basename(file.originalname)}`;
+      const filePath = join(uploadDir, filename);
+      await fsPromises.writeFile(filePath, file.buffer);
+      return filename;
+    };
+
+    if (Array.isArray(fileOrFiles)) {
+      const results = await Promise.all(fileOrFiles.map(saveFile));
+      return results;
+    } else {
+      const filename = await saveFile(fileOrFiles);
+      return [filename];
+    }
+  } catch (err) {
+    console.error('File upload failed:', err);
+    throw new Error('Failed to upload file(s)');
+  }
+};
+
+// delete file from uploads file system
+export const deleteFileFromSystem = async (files: string | string[]) => {
+  const fileList = Array.isArray(files) ? files : [files];
+
+  const deletionResults = await Promise.all(
+    fileList.map(async (filename) => {
+      const filePath = join(process.cwd(), 'uploads', filename);
+
+      try {
+        await unlink(filePath); // Asynchronous file deletion
+        return true;
+      } catch (error: any) {
+        if (error.code === 'ENOENT') {
+          console.error('File not found:', filename);
+        } else {
+          console.error('Error deleting file:', filename, error);
+        }
+        return false;
+      }
+    }),
+  );
+
+  return deletionResults.every((result) => result === true);
+};
+
+export const SafeJsonTransformer = {
+  // runs Before writing to DB
+  to: (value: any) => (value === undefined || value === null ? {} : value),
+
+  // runs After reading from DB
+  from: (value: string | null) => {
+    if (!value) return {};
+    try {
+      return typeof value === 'string' ? JSON.parse(value) : value;
+    } catch (e) {
+      console.error('JSON parse failed:', e);
+      return {};
+    }
+  },
+};

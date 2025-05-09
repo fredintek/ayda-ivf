@@ -6,6 +6,7 @@ import {
 import { Home } from 'src/home/home.entity';
 import { Section } from 'src/section/section.entity';
 import { Treatment } from 'src/treatment/treatment.entity';
+import { SafeJsonTransformer } from 'src/utils/helpers';
 import {
   BeforeInsert,
   BeforeUpdate,
@@ -37,6 +38,7 @@ export class Page {
   @Column({
     type: 'simple-json',
     nullable: false,
+    transformer: SafeJsonTransformer,
   })
   title: TranslatableText;
 
@@ -61,7 +63,10 @@ export class Page {
   subPages: Page[];
 
   // home
-  @OneToOne(() => Home, (home) => home.page, { cascade: true })
+  @OneToOne(() => Home, (home) => home.page, {
+    cascade: true,
+    onDelete: 'SET NULL',
+  })
   @JoinColumn() // This side owns the relationship therefore holds the foreign key
   home: Home;
 

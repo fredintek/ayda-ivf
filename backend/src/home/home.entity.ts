@@ -1,41 +1,50 @@
 import { Column, Entity, OneToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { Page, TranslatableText } from 'src/page/page.entity';
+import { SafeJsonTransformer } from 'src/utils/helpers';
 
 @Entity()
 export class Home {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @OneToOne(() => Page, (page) => page.home)
+  @OneToOne(() => Page, (page) => page.home, { onDelete: 'CASCADE' })
   page: Page;
 
   // ===== Header Section =====
-  @Column({ type: 'simple-json' })
+  @Column({ type: 'simple-json', transformer: SafeJsonTransformer })
   title: TranslatableText;
 
-  @Column({ type: 'simple-json' })
+  @Column({ type: 'simple-json', transformer: SafeJsonTransformer })
   shortText: TranslatableText;
 
-  @Column({ type: 'simple-json' })
+  @Column({ type: 'simple-json', transformer: SafeJsonTransformer })
   weekdayHours: TranslatableText;
 
-  @Column({ type: 'simple-json' })
-  weekendHours: TranslatableText;
+  @Column({
+    type: 'simple-json',
+    nullable: true,
+    transformer: SafeJsonTransformer,
+  })
+  weekendHours?: TranslatableText;
 
-  @Column({ type: 'simple-json', nullable: true })
+  @Column({
+    type: 'simple-json',
+    nullable: true,
+    transformer: SafeJsonTransformer,
+  })
   hero?: string[]; // Array of image URLs
 
   // ===== Welcome Section =====
   @Column({ type: 'varchar' })
   welcomeFullName: string;
 
-  @Column({ type: 'varchar' })
-  welcomeOccupation: string;
+  @Column({ type: 'simple-json', transformer: SafeJsonTransformer })
+  welcomeOccupation: TranslatableText;
 
-  @Column({ type: 'simple-json' })
+  @Column({ type: 'simple-json', transformer: SafeJsonTransformer })
   welcomeDescription: TranslatableText;
 
-  @Column({ type: 'simple-json' })
+  @Column({ type: 'simple-json', transformer: SafeJsonTransformer })
   welcomeImages: string[]; // Array of image URLs
 
   // ===== Location Section =====
@@ -43,7 +52,7 @@ export class Home {
   location?: string;
 
   // ===== Info Section =====
-  @Column({ type: 'simple-json' })
+  @Column({ type: 'simple-json', transformer: SafeJsonTransformer })
   address: TranslatableText;
 
   @Column({ type: 'varchar' })

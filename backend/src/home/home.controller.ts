@@ -1,4 +1,110 @@
-import { Controller } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Patch,
+  Post,
+  UploadedFile,
+  UploadedFiles,
+  UseInterceptors,
+} from '@nestjs/common';
+import { Roles } from 'src/auth/decorators/role.decorator';
+import { RoleType } from 'src/auth/enums/role-type.enum';
+import { CreateHeroSectionDto } from './dtos/createHeroSection.dto';
+import { HomeService } from './providers/home.service';
+import { FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
+import { FileSizeValidationPipe } from './dtos/fileSizeValidation.dto';
+import { UpdateHeroSectionDto } from './dtos/updateHeroSection.dto';
+import { CreateWelcomeSectionDto } from './dtos/createWelcomeSection.dto';
+import { UpdateWelcomeSectionDto } from './dtos/updateWelcomeSection.dto';
+import { CreateInfoSectionDto } from './dtos/createInfoSection.dto';
+import { UpdateInfoSectionDto } from './dtos/updateInfoSection.dto';
+import { CreateLocationSectionDto } from './dtos/createLocationSection.dto';
+import { UpdateLocationSectionDto } from './dtos/updateLocationSection.dto';
 
 @Controller('home')
-export class HomeController {}
+export class HomeController {
+  constructor(
+    /**
+     * Injecting Home Service
+     */
+    private readonly homeService: HomeService,
+  ) {}
+
+  @Post('hero')
+  @UseInterceptors(FilesInterceptor('heroImage'))
+  @Roles(RoleType.Admin)
+  createHomeDetails(
+    @UploadedFiles(new FileSizeValidationPipe())
+    heroImage: Array<Express.Multer.File>,
+    @Body() createHeroSectionDto: CreateHeroSectionDto,
+  ) {
+    return this.homeService.createHeroDetails(heroImage, createHeroSectionDto);
+  }
+
+  @Patch('hero')
+  @UseInterceptors(FilesInterceptor('heroImage'))
+  @Roles(RoleType.Admin)
+  updateHomeDetails(
+    @UploadedFiles(new FileSizeValidationPipe(false))
+    heroImage: Array<Express.Multer.File>,
+    @Body() updateHeroSectionDto: UpdateHeroSectionDto,
+  ) {
+    return this.homeService.updateHeroDetails(heroImage, updateHeroSectionDto);
+  }
+
+  @Post('welcome')
+  @UseInterceptors(FileInterceptor('welcomeImage'))
+  @Roles(RoleType.Admin)
+  createWelcomeDetails(
+    @UploadedFile(new FileSizeValidationPipe())
+    welcomeImage: Express.Multer.File,
+    @Body() createWelcomeSectionDto: CreateWelcomeSectionDto,
+  ) {
+    return this.homeService.createWelcomeDetails(
+      welcomeImage,
+      createWelcomeSectionDto,
+    );
+  }
+
+  @Patch('welcome')
+  @UseInterceptors(FileInterceptor('welcomeImage'))
+  @Roles(RoleType.Admin)
+  updateWelcomeDetails(
+    @UploadedFile(new FileSizeValidationPipe(false))
+    welcomeImage: Express.Multer.File,
+    @Body() updateWelcomeSectionDto: UpdateWelcomeSectionDto,
+  ) {
+    return this.homeService.updateWelcomeDetails(
+      welcomeImage,
+      updateWelcomeSectionDto,
+    );
+  }
+
+  @Post('info')
+  @Roles(RoleType.Admin)
+  createInfoDetails(@Body() createInfoSectionDto: CreateInfoSectionDto) {
+    return this.homeService.createInfoDetails(createInfoSectionDto);
+  }
+
+  @Patch('info')
+  @Roles(RoleType.Admin)
+  updateInfoDetails(@Body() updateInfoSectionDto: UpdateInfoSectionDto) {
+    return this.homeService.updateInfoDetails(updateInfoSectionDto);
+  }
+
+  @Post('location')
+  @Roles(RoleType.Admin)
+  createLocationDetails(
+    @Body() createLocationSectionDto: CreateLocationSectionDto,
+  ) {
+    return this.homeService.createLocationDetails(createLocationSectionDto);
+  }
+
+  @Patch('location')
+  @Roles(RoleType.Admin)
+  updateLocationDetails(
+    @Body() updateLocationSectionDto: UpdateLocationSectionDto,
+  ) {
+    return this.homeService.updateLocationDetails(updateLocationSectionDto);
+  }
+}
