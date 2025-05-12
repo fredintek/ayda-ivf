@@ -10,6 +10,8 @@ import { TranslatableText } from 'src/page/page.entity';
 import { promises as fsPromises, existsSync, mkdirSync } from 'fs';
 import * as path from 'path';
 import { unlink } from 'fs/promises';
+import { TransformFnParams } from 'class-transformer';
+import { SectionTypeEnum } from 'src/section/section.entity';
 
 export const normalizeTranslatableText = (
   text: TranslatableText | undefined,
@@ -34,6 +36,8 @@ export const mergeTranslatableText = (
   update: TranslatableText = {},
 ): TranslatableText => {
   const result: TranslatableText = { ...original };
+
+  if (Object.keys(update).length === 0) return result;
 
   for (const lang of SUPPORTED_LANGUAGES) {
     if (update[lang] !== undefined && update[lang] !== null) {
@@ -159,3 +163,30 @@ export const SafeJsonTransformer = {
     }
   },
 };
+
+export function transformJsonStringToObject({ value, obj }: TransformFnParams) {
+  if (typeof value === 'string') {
+    try {
+      return JSON.parse(value);
+    } catch {
+      return {};
+    }
+  }
+  return value;
+}
+
+export function transformRows({ value }: TransformFnParams) {
+  if (Array.isArray(value)) {
+    return value.map((item) => {
+      if (typeof item === 'string') {
+        try {
+          return JSON.parse(item);
+        } catch {
+          return {};
+        }
+      }
+      return item;
+    });
+  }
+  return [];
+}

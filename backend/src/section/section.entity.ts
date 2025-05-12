@@ -1,6 +1,11 @@
 import { Page, TranslatableText } from 'src/page/page.entity';
 import { Column, Entity, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 
+export enum SectionTypeEnum {
+  DEFAULT = 'default',
+  FAQ = 'faq',
+}
+
 @Entity()
 export class Section {
   @PrimaryGeneratedColumn()
@@ -14,6 +19,14 @@ export class Section {
     nullable: false,
   })
   title: TranslatableText;
+
+  @Column({
+    type: 'enum',
+    nullable: false,
+    enum: SectionTypeEnum,
+    default: SectionTypeEnum.DEFAULT,
+  })
+  type: SectionTypeEnum;
 
   @Column({
     type: 'simple-json',

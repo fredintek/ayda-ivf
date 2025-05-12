@@ -65,7 +65,7 @@ export class Page {
   // home
   @OneToOne(() => Home, (home) => home.page, {
     cascade: true,
-    onDelete: 'SET NULL',
+    onDelete: 'CASCADE',
   })
   @JoinColumn() // This side owns the relationship therefore holds the foreign key
   home: Home;

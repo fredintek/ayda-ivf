@@ -47,7 +47,7 @@ export class PageService {
       await queryRunner.connect();
       await queryRunner.startTransaction();
 
-      // check if type is treatment and then stop process
+      // check if type is treatment and treatment data does not exists then stop process
       if (
         createPageDto.type === PageTypeEnum.TREATMENT &&
         !createPageDto.treatment
@@ -69,6 +69,12 @@ export class PageService {
           where: { id: createPageDto.parentPageId },
         });
         if (!parent) throw new NotFoundException('Parent page not found');
+
+        // FAQ page cannot have subpages
+        if (parent.type === PageTypeEnum.FAQ)
+          throw new BadRequestException(
+            'Provided parent page cannot have subpages',
+          );
         page.parentPage = parent;
       }
 
@@ -90,9 +96,9 @@ export class PageService {
         });
 
         await queryRunner.manager.save(treatment);
-        await queryRunner.commitTransaction();
-        return savedPage;
       }
+      await queryRunner.commitTransaction();
+      return savedPage;
     } catch (error) {
       await queryRunner.rollbackTransaction();
       throw new HttpException(error.message, error.status || 500);
@@ -181,5 +187,48 @@ export class PageService {
     }
 
     return targetPage;
+  }
+
+  // delete page
+  public async deletePage(pageId: number) {
+    const queryRunner = this.datasource.createQueryRunner();
+
+    try {
+      await queryRunner.connect();
+      await queryRunner.startTransaction();
+      const page = await queryRunner.manager.findOne(Page, {
+        where: { id: pageId },
+        relations: ['treatment'],
+      });
+
+      if (!page) {
+        throw new NotFoundException('Page not found');
+      }
+
+      if (page.treatment) {
+        await queryRunner.manager.remove(page.treatment);
+      }
+
+      await queryRunner.manager.remove(page);
+
+      await queryRunner.commitTransaction();
+
+      return {
+        message: 'Page deleted successfully',
+      };
+    } catch (error) {
+      await queryRunner.rollbackTransaction();
+      throw new HttpException(error.message, error.status || 500);
+    } finally {
+      try {
+        // release connection
+        await queryRunner.release();
+      } catch (error) {
+        throw new RequestTimeoutException(
+          'Could not release connection transaction',
+          { description: String(error) },
+        );
+      }
+    }
   }
 }

@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   ParseIntPipe,
@@ -56,5 +57,11 @@ export class PageController {
   @Auth(AuthType.None)
   getPageBySlug(@Param('slug') slug: string) {
     return this.pageService.getPageBySlug(slug);
+  }
+
+  @Delete(':pageId')
+  @Roles(RoleType.Editor, RoleType.Admin)
+  deleteTreatment(@Param('pageId', ParseIntPipe) pageId: number) {
+    return this.pageService.deletePage(pageId);
   }
 }

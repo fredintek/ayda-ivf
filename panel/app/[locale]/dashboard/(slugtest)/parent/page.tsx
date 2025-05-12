@@ -230,7 +230,7 @@ const page = (props: Props) => {
               </Form.Item>
 
               {/* IF PAGE TYPE === TREATMENT DISPLAY TREATMENT EDIT */}
-              {/* <div>
+              <div>
                 <Form.Item
                   name="price"
                   label={`${t("PRICE")} (${t("EURO")})`}
@@ -284,7 +284,7 @@ const page = (props: Props) => {
                     unCheckedChildren={t("NO")}
                   />
                 </Form.Item>
-              </div> */}
+              </div>
             </Form>
             <motion.button
               type="button"

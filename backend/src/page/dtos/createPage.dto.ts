@@ -9,7 +9,7 @@ import {
 import { Type } from 'class-transformer';
 import { PageTypeEnum, TranslatableText } from '../page.entity';
 import { IsTranslatableText } from 'src/utils/helpers';
-export class CreateTreatmentDto {
+class CreateTreatmentDto {
   @IsNotEmpty()
   @IsNumber()
   price: number;
