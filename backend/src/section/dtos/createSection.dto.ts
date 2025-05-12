@@ -36,12 +36,6 @@ export class TableDto {
 }
 
 export class CreateSectionDto {
-  @IsInt()
-  @IsPositive()
-  @Transform(transformJsonStringToObject)
-  @IsNotEmpty()
-  pageId: number;
-
   @IsTranslatableText()
   @Transform(transformJsonStringToObject)
   @IsNotEmpty()

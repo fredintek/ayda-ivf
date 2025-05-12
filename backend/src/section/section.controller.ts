@@ -1,6 +1,8 @@
 import {
   Body,
   Controller,
+  Param,
+  ParseIntPipe,
   Post,
   UploadedFiles,
   UseInterceptors,
@@ -9,7 +11,10 @@ import { Roles } from 'src/auth/decorators/role.decorator';
 import { RoleType } from 'src/auth/enums/role-type.enum';
 import { SectionService } from './providers/section.service';
 import { CreateSectionArrayDto } from './dtos/createSection.dto';
-import { FilesInterceptor } from '@nestjs/platform-express';
+import {
+  AnyFilesInterceptor,
+  FilesInterceptor,
+} from '@nestjs/platform-express';
 import { FileSizeValidationPipe } from 'src/home/dtos/fileSizeValidation.dto';
 
 @Controller('section')
@@ -21,14 +26,17 @@ export class SectionController {
     private readonly sectionService: SectionService,
   ) {}
 
-  @Post()
-  @UseInterceptors(FilesInterceptor('image'))
+  @Post('page/:pageId')
+  @UseInterceptors(AnyFilesInterceptor())
   @Roles(RoleType.Admin)
   createSection(
-    @UploadedFiles(new FileSizeValidationPipe(false))
-    image: Express.Multer.File,
+    @UploadedFiles()
+    files: Array<Express.Multer.File>,
+    @Param('pageId', ParseIntPipe) pageId: number,
     @Body() createSectionArrayDto: CreateSectionArrayDto,
   ) {
-    return this.sectionService.createSection(image, createSectionArrayDto);
+    console.log('files', files);
+    console.log('sections', createSectionArrayDto.sections);
+    return this.sectionService.createSection(pageId, createSectionArrayDto);
   }
 }
