@@ -60,7 +60,7 @@ export class PageController {
   }
 
   @Delete(':pageId')
-  @Roles(RoleType.Editor, RoleType.Admin)
+  @Roles(RoleType.Admin)
   deleteTreatment(@Param('pageId', ParseIntPipe) pageId: number) {
     return this.pageService.deletePage(pageId);
   }

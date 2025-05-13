@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Param,
   ParseIntPipe,
   Patch,
@@ -76,5 +77,11 @@ export class SectionController {
       updateSectionDto,
     );
     return this.sectionService.updateSection(sectionId, mergedSections);
+  }
+
+  @Delete(':sectionId')
+  @Roles(RoleType.Admin)
+  deleteSection(@Param('sectionId', ParseIntPipe) sectionId: number) {
+    return this.sectionService.deleteSection(sectionId);
   }
 }

@@ -43,7 +43,7 @@ export class UserController {
   }
 
   @Patch(':userId')
-  @Roles(RoleType.Admin)
+  @Roles(RoleType.Admin, RoleType.Editor)
   updateUserById(
     @Param('userId', ParseIntPipe) userId: number,
     @Body() updateUserDto: UpdateUserDto,

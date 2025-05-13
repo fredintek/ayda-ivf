@@ -14,6 +14,7 @@ import {
 } from '../dtos/createSection.dto';
 import { Page } from 'src/page/page.entity';
 import {
+  deleteFileFromSystem,
   mergeTranslatableText,
   normalizeTranslatableText,
   uploadFileToSystem,
@@ -167,5 +168,25 @@ export class SectionService {
         );
       }
     }
+  }
+
+  //   delete section
+  public async deleteSection(sectionId: number) {
+    const targetSection = await this.sectionRepo.findOne({
+      where: {
+        id: sectionId,
+      },
+      relations: ['page'],
+    });
+    if (!targetSection) throw new NotFoundException('Target section not found');
+
+    if (targetSection.image && targetSection.image.length > 0) {
+      await deleteFileFromSystem(targetSection.image);
+    }
+
+    await this.sectionRepo.remove(targetSection);
+    return {
+      message: 'Section deleted successfully',
+    };
   }
 }

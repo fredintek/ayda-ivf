@@ -1,20 +1,98 @@
 "use client";
 import {
+  Button,
   ConfigProvider,
   Form,
   Input,
   InputNumber,
   Modal,
   Select,
+  Space,
   Switch,
   Table,
+  TableColumnsType,
 } from "antd";
 import React, { useState } from "react";
 import { motion } from "framer-motion";
 import { useTranslations } from "next-intl";
 import CustomFormRequiredMark from "@/components/CustomFormRequiredMark";
+import {
+  CaretDownOutlined,
+  CaretRightOutlined,
+  DeleteOutlined,
+  DownOutlined,
+  EditOutlined,
+  EyeOutlined,
+  RightOutlined,
+} from "@ant-design/icons";
 
 type Props = {};
+
+interface Page {
+  key: string;
+  title: string;
+  subPages?: Page[] | null;
+}
+
+const data: Page[] = [
+  {
+    key: "1",
+    title: "Home",
+    subPages: [
+      {
+        key: "1-1",
+        title: "About Us",
+      },
+      {
+        key: "1-2",
+        title: "Team",
+      },
+    ],
+  },
+  {
+    key: "2",
+    title: "Blog",
+    subPages: [
+      {
+        key: "2-1",
+        title: "Tech",
+      },
+      {
+        key: "2-2",
+        title: "News",
+      },
+    ],
+  },
+
+  {
+    key: "3",
+    title: "Trip",
+    subPages: null,
+  },
+];
+
+const baseColumns: TableColumnsType<Page> = [
+  {
+    title: "Page Name",
+    dataIndex: "title",
+    key: "title",
+    width: "75%",
+  },
+  {
+    title: "Actions",
+    key: "actions",
+    width: "25%",
+    render: (_, record) => (
+      <Space>
+        <Button icon={<EyeOutlined />} size="small" />
+        <Button icon={<EditOutlined />} size="small" />
+        <Button icon={<DeleteOutlined />} size="small" danger />
+      </Space>
+    ),
+  },
+];
+
+const subpageColumns: TableColumnsType<Page> = [...baseColumns];
 
 const page = (props: Props) => {
   const t = useTranslations();
@@ -65,7 +143,31 @@ const page = (props: Props) => {
           </div>
 
           {/* PAGES */}
-          <Table columns={[]} dataSource={[]} />
+          <Table
+            columns={baseColumns}
+            dataSource={data}
+            rowKey="key"
+            pagination={false}
+            expandable={{
+              expandIcon: ({ expanded, onExpand, record }) =>
+                record.subPages ? (
+                  expanded ? (
+                    <DownOutlined onClick={(e) => onExpand(record, e)} />
+                  ) : (
+                    <RightOutlined onClick={(e) => onExpand(record, e)} />
+                  )
+                ) : null,
+              expandedRowRender: (record) =>
+                record.subPages ? (
+                  <Table
+                    columns={subpageColumns}
+                    dataSource={record.subPages}
+                    rowKey="key"
+                    pagination={false}
+                  />
+                ) : null,
+            }}
+          />
         </section>
 
         <Modal

@@ -43,7 +43,7 @@ export class HomeController {
 
   @Patch('hero')
   @UseInterceptors(FilesInterceptor('heroImage'))
-  @Roles(RoleType.Admin)
+  @Roles(RoleType.Admin, RoleType.Editor)
   updateHomeDetails(
     @UploadedFiles(new FileSizeValidationPipe(false))
     heroImage: Array<Express.Multer.File>,
@@ -68,7 +68,7 @@ export class HomeController {
 
   @Patch('welcome')
   @UseInterceptors(FileInterceptor('welcomeImage'))
-  @Roles(RoleType.Admin)
+  @Roles(RoleType.Admin, RoleType.Editor)
   updateWelcomeDetails(
     @UploadedFile(new FileSizeValidationPipe(false))
     welcomeImage: Express.Multer.File,
@@ -87,7 +87,7 @@ export class HomeController {
   }
 
   @Patch('info')
-  @Roles(RoleType.Admin)
+  @Roles(RoleType.Admin, RoleType.Editor)
   updateInfoDetails(@Body() updateInfoSectionDto: UpdateInfoSectionDto) {
     return this.homeService.updateInfoDetails(updateInfoSectionDto);
   }
@@ -101,7 +101,7 @@ export class HomeController {
   }
 
   @Patch('location')
-  @Roles(RoleType.Admin)
+  @Roles(RoleType.Admin, RoleType.Editor)
   updateLocationDetails(
     @Body() updateLocationSectionDto: UpdateLocationSectionDto,
   ) {

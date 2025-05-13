@@ -11,7 +11,6 @@ import { promises as fsPromises, existsSync, mkdirSync } from 'fs';
 import * as path from 'path';
 import { unlink } from 'fs/promises';
 import { TransformFnParams } from 'class-transformer';
-import { SectionTypeEnum } from 'src/section/section.entity';
 
 export const normalizeTranslatableText = (
   text: TranslatableText | undefined,
