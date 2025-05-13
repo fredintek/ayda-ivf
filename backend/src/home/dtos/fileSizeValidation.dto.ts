@@ -11,7 +11,7 @@ export class FileSizeValidationPipe implements PipeTransform {
   transform(value: any, metadata: ArgumentMetadata) {
     if (!value) {
       if (this.isRequired) {
-        throw new BadRequestException('Hero image is required');
+        throw new BadRequestException('file is required');
       } else {
         return value;
       }
@@ -22,7 +22,7 @@ export class FileSizeValidationPipe implements PipeTransform {
 
     for (const file of files) {
       if (file.size > requiredSize) {
-        throw new BadRequestException('Hero image is above 5MB');
+        throw new BadRequestException('One or more file is above 5MB');
       }
     }
 

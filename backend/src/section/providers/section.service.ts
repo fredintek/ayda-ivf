@@ -1,13 +1,27 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  HttpException,
+  Injectable,
+  NotFoundException,
+  RequestTimeoutException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Section } from '../section.entity';
-import { Repository } from 'typeorm';
-import { CreateSectionArrayDto } from '../dtos/createSection.dto';
+import { DataSource, Repository } from 'typeorm';
+import {
+  CreateSectionArrayDto,
+  CreateSectionDto,
+  CreateSectionDtoWithFiles,
+} from '../dtos/createSection.dto';
 import { Page } from 'src/page/page.entity';
 import {
+  mergeTranslatableText,
   normalizeTranslatableText,
   uploadFileToSystem,
 } from 'src/utils/helpers';
+import {
+  UpdateSectionDto,
+  UpdateSectionDtoWithFiles,
+} from '../dtos/updateSection.dto';
 
 @Injectable()
 export class SectionService {
@@ -23,46 +37,135 @@ export class SectionService {
      */
     @InjectRepository(Page)
     private readonly pageRepo: Repository<Page>,
+
+    /**
+     * Injecting Datasource
+     */
+    private readonly datasource: DataSource,
   ) {}
 
   // create section
   public async createSection(
     pageId: number,
     // images: Array<Express.Multer.File>,
-    createSectionArrayDto: CreateSectionArrayDto,
+    createSectionDto: (CreateSectionDto | CreateSectionDtoWithFiles)[],
   ) {
-    // first get page from provided pageId
-    const page = await this.pageRepo.findOne({
-      where: {
-        id: pageId,
-      },
-    });
+    const queryRunner = this.datasource.createQueryRunner();
 
-    if (!page) throw new NotFoundException('Page does not exists');
+    try {
+      await queryRunner.connect();
+      await queryRunner.startTransaction();
+      // first get page from provided pageId
+      const page = await queryRunner.manager.findOne(Page, {
+        where: {
+          id: pageId,
+        },
+      });
 
-    // const savedSections: Section[] = [];
-    // for (let i = 0; i < createSectionArrayDto.sections.length; i++) {
-    //   const sectionDto = createSectionArrayDto.sections[i];
+      if (!page) throw new NotFoundException('Page does not exists');
 
-    //   const section = this.sectionRepo.create({
-    //     page,
-    //     type: sectionDto.type,
-    //     title: normalizeTranslatableText(sectionDto.title),
-    //     description: normalizeTranslatableText(sectionDto.description),
-    //     disclaimer: normalizeTranslatableText(sectionDto.disclaimer),
-    //     table: sectionDto.table,
-    //   });
+      const sectionsToSave: Section[] = [];
+      for (let i = 0; i < createSectionDto.length; i++) {
+        const sectionDto = createSectionDto[i];
+        const section = queryRunner.manager.create(Section, {
+          page,
+          type: sectionDto.type,
+          title: normalizeTranslatableText(sectionDto.title),
+          description: normalizeTranslatableText(sectionDto.description),
+          disclaimer: normalizeTranslatableText(sectionDto.disclaimer),
+          table: sectionDto.table,
+        });
+        // handle images if provided
+        if ('files' in sectionDto && sectionDto.files?.length) {
+          const filenames = await uploadFileToSystem(sectionDto.files);
+          section.image = filenames;
+        }
 
-    //   console.log('sectionDto', sectionDto);
-    //   const saved = await this.sectionRepo.save(section);
-    //   savedSections.push(saved);
-    // }
+        sectionsToSave.push(section);
+      }
 
-    // // handle images if provided
-    // if(images && images.length){
-    //     const filenames = await uploadFileToSystem(images)
-    // }
+      const savedSections = await queryRunner.manager.save(sectionsToSave);
+      await queryRunner.commitTransaction();
 
-    return createSectionArrayDto;
+      return {
+        message: 'Sections created successfully',
+        sections: savedSections,
+      };
+    } catch (error) {
+      await queryRunner.rollbackTransaction();
+      throw new HttpException(error.message, error.status || 500);
+    } finally {
+      try {
+        // release connection
+        await queryRunner.release();
+      } catch (error) {
+        throw new RequestTimeoutException(
+          'Could not release connection transaction',
+          { description: String(error) },
+        );
+      }
+    }
+  }
+
+  //   update section
+  public async updateSection(
+    sectionId: number,
+    updateSectionDto: UpdateSectionDto | UpdateSectionDtoWithFiles,
+  ) {
+    const queryRunner = this.datasource.createQueryRunner();
+    try {
+      await queryRunner.connect();
+      await queryRunner.startTransaction();
+
+      const targetSection = await queryRunner.manager.findOne(Section, {
+        where: {
+          id: sectionId,
+        },
+        relations: ['page'],
+      });
+
+      if (!targetSection)
+        throw new NotFoundException('Target section not found');
+
+      // Normalize the translatable fields
+      const { title, description, disclaimer, table, type } = updateSectionDto;
+
+      // Apply updates to the target section
+      targetSection.title = mergeTranslatableText(targetSection.title, title);
+      targetSection.description = mergeTranslatableText(
+        targetSection.description,
+        description,
+      );
+      targetSection.disclaimer = mergeTranslatableText(
+        targetSection.disclaimer,
+        disclaimer,
+      );
+      targetSection.type = type ?? targetSection.type;
+      targetSection.table = table ?? targetSection.table;
+
+      // handle images if provided
+      if ('files' in updateSectionDto && updateSectionDto.files?.length) {
+        const filenames = await uploadFileToSystem(updateSectionDto.files);
+        targetSection.image = [...(targetSection.image || []), ...filenames];
+      }
+      await queryRunner.manager.save(targetSection);
+      await queryRunner.commitTransaction();
+      return {
+        message: 'section updated successfully',
+      };
+    } catch (error) {
+      await queryRunner.rollbackTransaction();
+      throw new HttpException(error.message, error.status || 500);
+    } finally {
+      try {
+        // release connection
+        await queryRunner.release();
+      } catch (error) {
+        throw new RequestTimeoutException(
+          'Could not release connection transaction',
+          { description: String(error) },
+        );
+      }
+    }
   }
 }

@@ -1,4 +1,8 @@
 import { Page, TranslatableText } from 'src/page/page.entity';
+import {
+  SafeJsonArrayTransformer,
+  SafeJsonTransformer,
+} from 'src/utils/helpers';
 import { Column, Entity, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 
 export enum SectionTypeEnum {
@@ -17,6 +21,7 @@ export class Section {
   @Column({
     type: 'simple-json',
     nullable: false,
+    transformer: SafeJsonTransformer,
   })
   title: TranslatableText;
 
@@ -31,24 +36,28 @@ export class Section {
   @Column({
     type: 'simple-json',
     nullable: false,
+    transformer: SafeJsonTransformer,
   })
   description: TranslatableText;
 
   @Column({
     type: 'simple-json',
     nullable: true,
+    transformer: SafeJsonTransformer,
   })
   disclaimer?: TranslatableText;
 
   @Column({
     type: 'simple-json',
     nullable: true,
+    transformer: SafeJsonArrayTransformer,
   })
   image?: string[];
 
   @Column({
     type: 'json',
     nullable: true,
+    transformer: SafeJsonTransformer,
   })
   table?: {
     headers: string[];

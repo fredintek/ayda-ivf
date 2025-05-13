@@ -69,3 +69,7 @@ export class CreateSectionArrayDto {
   @Type(() => CreateSectionDto)
   sections: CreateSectionDto[];
 }
+
+export type CreateSectionDtoWithFiles = CreateSectionDto & {
+  files?: Express.Multer.File[];
+};

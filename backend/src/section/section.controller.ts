@@ -3,6 +3,7 @@ import {
   Controller,
   Param,
   ParseIntPipe,
+  Patch,
   Post,
   UploadedFiles,
   UseInterceptors,
@@ -10,12 +11,17 @@ import {
 import { Roles } from 'src/auth/decorators/role.decorator';
 import { RoleType } from 'src/auth/enums/role-type.enum';
 import { SectionService } from './providers/section.service';
-import { CreateSectionArrayDto } from './dtos/createSection.dto';
+import {
+  CreateSectionArrayDto,
+  CreateSectionDto,
+} from './dtos/createSection.dto';
 import {
   AnyFilesInterceptor,
   FilesInterceptor,
 } from '@nestjs/platform-express';
 import { FileSizeValidationPipe } from 'src/home/dtos/fileSizeValidation.dto';
+import { mergeFilesIntoData, mergeFilesIntoObject } from 'src/utils/helpers';
+import { UpdateSectionDto } from './dtos/updateSection.dto';
 
 @Controller('section')
 export class SectionController {
@@ -30,13 +36,45 @@ export class SectionController {
   @UseInterceptors(AnyFilesInterceptor())
   @Roles(RoleType.Admin)
   createSection(
-    @UploadedFiles()
+    @UploadedFiles(new FileSizeValidationPipe())
     files: Array<Express.Multer.File>,
     @Param('pageId', ParseIntPipe) pageId: number,
     @Body() createSectionArrayDto: CreateSectionArrayDto,
   ) {
-    console.log('files', files);
-    console.log('sections', createSectionArrayDto.sections);
-    return this.sectionService.createSection(pageId, createSectionArrayDto);
+    const sections = createSectionArrayDto.sections;
+
+    // If no files are uploaded, just pass the original DTO
+    if (!files || files.length === 0) {
+      return this.sectionService.createSection(pageId, sections);
+    }
+
+    const mergedSections = mergeFilesIntoData<CreateSectionDto>(
+      files,
+      sections,
+      'sections',
+      'image',
+    );
+    return this.sectionService.createSection(pageId, mergedSections);
+  }
+
+  @Patch(':sectionId')
+  @UseInterceptors(FilesInterceptor('images'))
+  @Roles(RoleType.Admin, RoleType.Editor)
+  updateSection(
+    @UploadedFiles(new FileSizeValidationPipe(false))
+    images: Array<Express.Multer.File>,
+    @Param('sectionId', ParseIntPipe) sectionId: number,
+    @Body() updateSectionDto: UpdateSectionDto,
+  ) {
+    // If no images are uploaded, just pass the original DTO
+    if (!images || images.length === 0) {
+      return this.sectionService.updateSection(sectionId, updateSectionDto);
+    }
+
+    const mergedSections = mergeFilesIntoObject<UpdateSectionDto>(
+      images,
+      updateSectionDto,
+    );
+    return this.sectionService.updateSection(sectionId, mergedSections);
   }
 }

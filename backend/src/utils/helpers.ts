@@ -164,6 +164,22 @@ export const SafeJsonTransformer = {
   },
 };
 
+export const SafeJsonArrayTransformer = {
+  // runs Before writing to DB
+  to: (value: any) => (value === undefined || value === null ? [] : value),
+
+  // runs After reading from DB
+  from: (value: string | null) => {
+    if (!value) return [];
+    try {
+      return typeof value === 'string' ? JSON.parse(value) : value;
+    } catch (e) {
+      console.error('JSON parse failed:', e);
+      return [];
+    }
+  },
+};
+
 export function transformJsonStringToObject({ value, obj }: TransformFnParams) {
   if (typeof value === 'string') {
     try {
@@ -189,4 +205,37 @@ export function transformRows({ value }: TransformFnParams) {
     });
   }
   return [];
+}
+
+export function mergeFilesIntoData<T>(
+  files: Array<Express.Multer.File>,
+  data: T[],
+  arrayName: string,
+  formFieldName: string,
+) {
+  // Merge files into their respective sections based on index
+  const mergedSections = data.map((item, index) => {
+    const matchingFiles = files.filter(
+      (file) => file.fieldname === `${arrayName}[${index}][${formFieldName}]`,
+    );
+
+    // Return the item object with an added `image` field
+    return {
+      ...item,
+      files: matchingFiles,
+    };
+  });
+
+  return mergedSections;
+}
+
+export function mergeFilesIntoObject<T>(
+  files: Array<Express.Multer.File>,
+  data: T,
+) {
+  // Merge files into their respective sections based on index
+
+  const mergedSections = { ...data, files };
+
+  return mergedSections;
 }

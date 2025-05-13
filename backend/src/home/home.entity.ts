@@ -1,6 +1,9 @@
 import { Column, Entity, OneToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { Page, TranslatableText } from 'src/page/page.entity';
-import { SafeJsonTransformer } from 'src/utils/helpers';
+import {
+  SafeJsonArrayTransformer,
+  SafeJsonTransformer,
+} from 'src/utils/helpers';
 
 @Entity()
 export class Home {
@@ -30,7 +33,7 @@ export class Home {
   @Column({
     type: 'simple-json',
     nullable: true,
-    transformer: SafeJsonTransformer,
+    transformer: SafeJsonArrayTransformer,
   })
   hero?: string[]; // Array of image URLs
 
@@ -44,7 +47,7 @@ export class Home {
   @Column({ type: 'simple-json', transformer: SafeJsonTransformer })
   welcomeDescription: TranslatableText;
 
-  @Column({ type: 'simple-json', transformer: SafeJsonTransformer })
+  @Column({ type: 'simple-json', transformer: SafeJsonArrayTransformer })
   welcomeImages: string[]; // Array of image URLs
 
   // ===== Location Section =====
