@@ -1,119 +1,138 @@
 "use client";
-import {
-  Button,
-  ConfigProvider,
-  Form,
-  Input,
-  InputNumber,
-  Modal,
-  Select,
-  Space,
-  Switch,
-  Table,
-  TableColumnsType,
-} from "antd";
+import { ConfigProvider, Table, TableColumnsType } from "antd";
 import React, { useState } from "react";
 import { motion } from "framer-motion";
-import { useTranslations } from "next-intl";
-import CustomFormRequiredMark from "@/components/CustomFormRequiredMark";
+import { useLocale, useTranslations } from "next-intl";
 import {
-  CaretDownOutlined,
-  CaretRightOutlined,
   DeleteOutlined,
   DownOutlined,
   EditOutlined,
-  EyeOutlined,
   RightOutlined,
 } from "@ant-design/icons";
+import { useGetBasePagesQuery } from "@/redux/api/pagesApiSlice";
+import AddPageForm from "@/components/modals/AddPageForm";
+import { Page, PageTypeEnum } from "@/constants/enums";
+import { Link } from "@/i18n/navigation";
+import EditPageForm from "@/components/modals/EditPageForm";
 
 type Props = {};
 
-interface Page {
-  key: string;
-  title: string;
-  subPages?: Page[] | null;
-}
-
-const data: Page[] = [
-  {
-    key: "1",
-    title: "Home",
-    subPages: [
-      {
-        key: "1-1",
-        title: "About Us",
-      },
-      {
-        key: "1-2",
-        title: "Team",
-      },
-    ],
-  },
-  {
-    key: "2",
-    title: "Blog",
-    subPages: [
-      {
-        key: "2-1",
-        title: "Tech",
-      },
-      {
-        key: "2-2",
-        title: "News",
-      },
-    ],
-  },
-
-  {
-    key: "3",
-    title: "Trip",
-    subPages: null,
-  },
-];
-
-const baseColumns: TableColumnsType<Page> = [
-  {
-    title: "Page Name",
-    dataIndex: "title",
-    key: "title",
-    width: "75%",
-  },
-  {
-    title: "Actions",
-    key: "actions",
-    width: "25%",
-    render: (_, record) => (
-      <Space>
-        <Button icon={<EyeOutlined />} size="small" />
-        <Button icon={<EditOutlined />} size="small" />
-        <Button icon={<DeleteOutlined />} size="small" danger />
-      </Space>
-    ),
-  },
-];
-
-const subpageColumns: TableColumnsType<Page> = [...baseColumns];
-
 const page = (props: Props) => {
   const t = useTranslations();
+  const locale = useLocale();
 
-  const [isFormModalOpen, setIsFormModalOpen] = useState<boolean>(false);
-  const [form] = Form.useForm();
+  const [isAddPageFormOpen, setIsAddPageFormOpen] = useState<boolean>(false);
+  const [isEditFormOpen, setIsEditFormOpen] = useState<boolean>(false);
+  const [formRecord, setFormRecord] = useState<Page | null>(null);
 
-  const handleAddPage = (values: any) => {
-    console.log("cleaned values", values);
-  };
+  const {
+    data: basePageData,
+    isLoading: basePageIsLoading,
+    refetch: basePageRefetchFn,
+  } = useGetBasePagesQuery(undefined, {
+    refetchOnFocus: true,
+  });
 
-  const pageType = [
+  // console.log("basePageData", basePageData?.data);
+
+  // ================= TABLE CONFIGURATIONS STARTS HERE =========================
+  const data: Page[] = basePageData?.data?.map((data: any) => ({
+    key: `${data?.id}`,
+    title: data?.title[locale],
+    type: data?.type,
+    slug: data.slug,
+    subPages: data?.subPages
+      ? data?.subPages?.map((subData: any) => ({
+          key: `${subData?.id}`,
+          title: subData?.title[locale],
+          type: subData?.type,
+          slug: subData.slug,
+        }))
+      : null,
+  }));
+
+  const baseColumns: TableColumnsType<Page> = [
     {
-      label: t("DEFAULT"),
-      value: "default",
+      title: t("PAGE_TITLE"),
+      dataIndex: "title",
+      key: "title",
+      width: "75%",
     },
     {
-      label: t("TREATMENT"),
-      value: "treatment",
+      title: t("ACTION"),
+      key: "actions",
+      width: "25%",
+      render: (_, record) => {
+        return (
+          <div className="flex items-center gap-2">
+            {record.type === PageTypeEnum.HOME ? (
+              <Link
+                href="pages/home"
+                className="w-6 h-6 border border-gray-300 rounded-md flex justify-center items-center hover:text-inherit"
+              >
+                <EditOutlined />
+              </Link>
+            ) : record?.subPages && record?.subPages?.length > 0 ? (
+              <motion.button
+                whileTap={{ scale: 0.9 }}
+                onClick={() => {
+                  setIsEditFormOpen(true);
+                  setFormRecord(record);
+                }}
+                className="w-6 h-6 border border-gray-300 rounded-md flex justify-center items-center"
+              >
+                <EditOutlined />
+              </motion.button>
+            ) : (
+              <Link
+                href={`pages/${record?.slug}/edit`}
+                className="w-6 h-6 border border-gray-300 rounded-md flex justify-center items-center hover:text-inherit"
+              >
+                <EditOutlined />
+              </Link>
+            )}
+
+            <motion.button
+              whileTap={{ scale: 0.9 }}
+              className="w-6 h-6 border border-red-500 rounded-md flex justify-center items-center"
+            >
+              <DeleteOutlined className="text-red-500" />
+            </motion.button>
+          </div>
+        );
+      },
     },
   ];
+
+  const subpageColumns: TableColumnsType<Page> = [
+    {
+      dataIndex: "title",
+      key: "title",
+      width: "75%",
+    },
+    {
+      key: "actions",
+      width: "25%",
+      render: (_, record) => (
+        <div className="flex items-center gap-2">
+          <Link
+            href={`pages/${record?.slug}/edit`}
+            className="w-6 h-6 border border-gray-300 rounded-md flex justify-center items-center hover:text-inherit"
+          >
+            <EditOutlined />
+          </Link>
+
+          <motion.button
+            whileTap={{ scale: 0.9 }}
+            className="w-6 h-6 border border-red-500 rounded-md flex justify-center items-center"
+          >
+            <DeleteOutlined className="text-red-500" />
+          </motion.button>
+        </div>
+      ),
+    },
+  ];
+  // ================= TABLE CONFIGURATIONS ENDS HERE =========================
 
   return (
     <div className="min-h-full flex flex-col gap-5 md:gap-10">
@@ -135,7 +154,7 @@ const page = (props: Props) => {
             <motion.button
               type="button"
               whileTap={{ scale: 0.9 }}
-              onClick={() => setIsFormModalOpen(true)}
+              onClick={() => setIsAddPageFormOpen(true)}
               className="bg-ayda-pink-dark hover:bg-transparent transition-colors duration-300 ease-in h-[39.6px] text-white hover:text-ayda-pink-dark border border-ayda-pink-dark py-[7px] px-[11px] rounded-[8px] flex justify-center items-center gap-2"
             >
               <p className="font-medium">{t("ADD_PAGE")}</p>
@@ -148,9 +167,10 @@ const page = (props: Props) => {
             dataSource={data}
             rowKey="key"
             pagination={false}
+            loading={basePageIsLoading}
             expandable={{
               expandIcon: ({ expanded, onExpand, record }) =>
-                record.subPages ? (
+                record.subPages && record.subPages?.length > 0 ? (
                   expanded ? (
                     <DownOutlined onClick={(e) => onExpand(record, e)} />
                   ) : (
@@ -158,184 +178,32 @@ const page = (props: Props) => {
                   )
                 ) : null,
               expandedRowRender: (record) =>
-                record.subPages ? (
+                record.subPages && record.subPages?.length > 0 ? (
                   <Table
                     columns={subpageColumns}
                     dataSource={record.subPages}
                     rowKey="key"
                     pagination={false}
+                    className="subPages"
                   />
                 ) : null,
             }}
           />
         </section>
 
-        <Modal
-          onCancel={() => {
-            setIsFormModalOpen(false);
-            form.resetFields();
+        <AddPageForm
+          isFormOpen={isAddPageFormOpen}
+          setIsFormOpen={setIsAddPageFormOpen}
+        />
+
+        <EditPageForm
+          setIsFormOpenActions={{
+            record: formRecord,
+            setIsFormOpen: setIsEditFormOpen,
+            setRecord: setFormRecord,
           }}
-          onClose={() => {
-            setIsFormModalOpen(false);
-            form.resetFields();
-          }}
-          open={isFormModalOpen}
-          footer={null}
-          centered
-        >
-          <div className="flex flex-col">
-            <p className="uppercase font-bold mb-4 text-lg md:text-xl">
-              {t("ADD_PAGE")}
-            </p>
-            <Form
-              requiredMark={(label, info) => (
-                <CustomFormRequiredMark label={label} info={info} />
-              )}
-              onFinish={handleAddPage}
-              layout="vertical"
-              form={form}
-            >
-              {/* Page Type */}
-              <Form.Item
-                rules={[
-                  {
-                    required: true,
-                    message: `${t("FIELD_IS_REQUIRED", {
-                      name: t("PAGE_TYPE"),
-                    })}`,
-                  },
-                ]}
-                label={t("PAGE_TYPE")}
-                name="pageType"
-              >
-                <Select
-                  size="large"
-                  placeholder={t("PLACEHOLDER_PREFIX", {
-                    name: t("PAGE_TYPE"),
-                  })}
-                  options={pageType}
-                />
-              </Form.Item>
-
-              {/* Parent Page */}
-              <Form.Item
-                help={t("PARENT_PAGE_HELP_TEXT")}
-                label={t("PARENT_PAGE")}
-                name="parent"
-              >
-                <Select
-                  size="large"
-                  placeholder={t("PLACEHOLDER_PREFIX", {
-                    name: t("PARENT_PAGE"),
-                  })}
-                  allowClear
-                  options={[]}
-                />
-              </Form.Item>
-
-              {/* Page Title */}
-              <Form.Item
-                rules={[
-                  {
-                    required: true,
-                    message: `${t("FIELD_IS_REQUIRED", {
-                      name: t("PAGE_TITLE"),
-                    })}`,
-                  },
-                ]}
-                label={t("PAGE_TITLE")}
-                name="title"
-              >
-                <Input
-                  size="large"
-                  placeholder={t("PLACEHOLDER_PREFIX", {
-                    name: t("PAGE_TITLE"),
-                  })}
-                />
-              </Form.Item>
-
-              {/* FOR TREATMENT */}
-              <Form.Item className="!m-0" shouldUpdate>
-                {() => {
-                  const pageType = form.getFieldsValue().pageType;
-                  if (pageType !== "treatment") return null;
-                  return (
-                    <div>
-                      {/* price */}
-                      <Form.Item
-                        name="price"
-                        label={`${t("PRICE")} (${t("EURO")})`}
-                        rules={[
-                          {
-                            required: true,
-                            message: `${t("FIELD_IS_REQUIRED", {
-                              name: t("PRICE"),
-                            })}`,
-                          },
-                        ]}
-                      >
-                        <InputNumber
-                          placeholder={t("PLACEHOLDER_PREFIX", {
-                            name: t("PRICE"),
-                          })}
-                          size="large"
-                          controls={false}
-                          className="!w-full"
-                        />
-                      </Form.Item>
-
-                      {/* price type */}
-                      <Form.Item
-                        name="priceType"
-                        label={t("PRICE_TYPE")}
-                        rules={[
-                          {
-                            required: true,
-                            message: `${t("FIELD_IS_REQUIRED", {
-                              name: t("PRICE_TYPE"),
-                            })}`,
-                          },
-                        ]}
-                      >
-                        <Input
-                          placeholder={`${t("PLACEHOLDER_PREFIX", {
-                            name: t("PRICE_TYPE"),
-                          })}, ${t("PRICE_TYPE_EXAMPLE")}`}
-                          size="large"
-                        />
-                      </Form.Item>
-
-                      {/* publish page */}
-                      <Form.Item
-                        name="isPublish"
-                        label={t("PUBLISH_PAGE")}
-                        valuePropName="checked"
-                        getValueFromEvent={(value) => value}
-                      >
-                        <Switch
-                          checkedChildren={t("YES")}
-                          unCheckedChildren={t("NO")}
-                        />
-                      </Form.Item>
-                    </div>
-                  );
-                }}
-              </Form.Item>
-            </Form>
-            <motion.button
-              type="button"
-              onClick={() => form.submit()}
-              whileTap={{ scale: 0.9 }}
-              className="bg-ayda-pink-dark hover:bg-ayda-blue transition-colors duration-300 ease-in h-[39.6px] text-white py-[7px] px-[11px] rounded-[8px] flex justify-center items-center gap-2"
-            >
-              {true && (
-                <div className="animate-spin border-t-2 border-white border-solid rounded-full w-4 h-4" />
-              )}
-
-              <p className="font-medium">{t("ADD_PAGE")}</p>
-            </motion.button>
-          </div>
-        </Modal>
+          isFormOpen={isEditFormOpen}
+        />
       </ConfigProvider>
     </div>
   );

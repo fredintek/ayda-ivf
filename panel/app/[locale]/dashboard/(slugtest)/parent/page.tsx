@@ -1,20 +1,8 @@
 "use client";
-import SectionBuilder from "@/components/sectionBuilder/SectionBuilder";
-import React, { useState } from "react";
+import React from "react";
 import { motion } from "framer-motion";
 import { useTranslations } from "next-intl";
-import {
-  ConfigProvider,
-  Form,
-  Input,
-  InputNumber,
-  Modal,
-  Popconfirm,
-  Select,
-  Switch,
-  Table,
-} from "antd";
-import CustomFormRequiredMark from "@/components/CustomFormRequiredMark";
+import { ConfigProvider, Popconfirm, Table } from "antd";
 import Link from "next/link";
 import { DeleteOutlined, EditOutlined } from "@ant-design/icons";
 
@@ -54,8 +42,6 @@ const truncateText = (text: string, maxLength: number = 100) => {
 
 const page = (props: Props) => {
   const t = useTranslations();
-  const [isFormModalOpen, setIsFormModalOpen] = useState<boolean>(false);
-  const [form] = Form.useForm();
 
   const sectionColumn = [
     {
@@ -103,10 +89,6 @@ const page = (props: Props) => {
     },
   ];
 
-  const handleSubmit = (values: any) => {
-    console.log("values", values);
-  };
-
   return (
     <div className="min-h-full flex flex-col gap-5 md:gap-10">
       <ConfigProvider
@@ -129,23 +111,12 @@ const page = (props: Props) => {
           <div className="flex items-center gap-4 mb-4">
             <motion.button
               type="button"
-              onClick={() => setIsFormModalOpen(true)}
               whileTap={{ scale: 0.9 }}
               className="bg-ayda-pink-dark hover:bg-transparent transition-colors duration-300 ease-in h-[39.6px] text-white hover:text-ayda-pink-dark border border-ayda-pink-dark py-[7px] px-[11px] rounded-[8px] flex justify-center items-center gap-2 mt-4"
             >
               <p className="font-medium">
                 {t("EDIT_PAGE", { name: "PAGE NAME" })}
               </p>
-            </motion.button>
-
-            {/* IF HAS PARENT PAGE ?? */}
-            <motion.button
-              type="button"
-              onClick={() => setIsFormModalOpen(true)}
-              whileTap={{ scale: 0.9 }}
-              className="bg-ayda-blue hover:bg-transparent border border-ayda-blue transition-colors duration-300 ease-in h-[39.6px] text-white hover:text-ayda-blue py-[7px] px-[11px] rounded-[8px] flex justify-center items-center gap-2 mt-4"
-            >
-              <p className="font-medium">{t("EDIT_PARENT_PAGE")}</p>
             </motion.button>
 
             {/* add default section or faq section or treatment section */}
@@ -160,146 +131,6 @@ const page = (props: Props) => {
           {/* SECTIONS */}
           <Table columns={sectionColumn} dataSource={sectionData} />
         </section>
-
-        <Modal
-          onCancel={() => {
-            setIsFormModalOpen(false);
-            form.resetFields();
-          }}
-          onClose={() => {
-            setIsFormModalOpen(false);
-            form.resetFields();
-          }}
-          open={isFormModalOpen}
-          footer={null}
-        >
-          <div className="flex flex-col">
-            <p className="uppercase font-bold mb-4 text-lg md:text-xl">
-              {t("EDIT_PAGE", { name: "PAGE NAME" })}
-            </p>
-            <Form
-              requiredMark={(label, info) => (
-                <CustomFormRequiredMark label={label} info={info} />
-              )}
-              onFinish={handleSubmit}
-              layout="vertical"
-              form={form}
-            >
-              {/* IF PAGE HAS Parent Page THEN SHOW COMPONENT */}
-              {/* <Form.Item
-                rules={[
-                  {
-                    required: true,
-                    message: `${t("FIELD_IS_REQUIRED", {
-                      name: t("PARENT_PAGE"),
-                    })}`,
-                  },
-                ]}
-                label={t("PARENT_PAGE")}
-                name="parent"
-              >
-                <Select
-                  size="large"
-                  placeholder={t("PLACEHOLDER_PREFIX", {
-                    name: t("PARENT_PAGE"),
-                  })}
-                  allowClear
-                  options={[]}
-                />
-              </Form.Item> */}
-
-              {/* Page Title */}
-              <Form.Item
-                rules={[
-                  {
-                    required: true,
-                    message: `${t("FIELD_IS_REQUIRED", {
-                      name: t("PAGE_TITLE"),
-                    })}`,
-                  },
-                ]}
-                label={t("PAGE_TITLE")}
-                name="pageTitle"
-              >
-                <Input
-                  size="large"
-                  placeholder={t("PLACEHOLDER_PREFIX", {
-                    name: t("PAGE_TITLE"),
-                  })}
-                />
-              </Form.Item>
-
-              {/* IF PAGE TYPE === TREATMENT DISPLAY TREATMENT EDIT */}
-              <div>
-                <Form.Item
-                  name="price"
-                  label={`${t("PRICE")} (${t("EURO")})`}
-                  rules={[
-                    {
-                      required: true,
-                      message: `${t("FIELD_IS_REQUIRED", {
-                        name: t("PRICE"),
-                      })}`,
-                    },
-                  ]}
-                >
-                  <InputNumber
-                    placeholder={t("PLACEHOLDER_PREFIX", {
-                      name: t("PRICE"),
-                    })}
-                    size="large"
-                    controls={false}
-                    className="!w-full"
-                  />
-                </Form.Item>
-
-                <Form.Item
-                  name="priceType"
-                  label={t("PRICE_TYPE")}
-                  rules={[
-                    {
-                      required: true,
-                      message: `${t("FIELD_IS_REQUIRED", {
-                        name: t("PRICE_TYPE"),
-                      })}`,
-                    },
-                  ]}
-                >
-                  <Input
-                    placeholder={`${t("PLACEHOLDER_PREFIX", {
-                      name: t("PRICE_TYPE"),
-                    })}, ${t("PRICE_TYPE_EXAMPLE")}`}
-                    size="large"
-                  />
-                </Form.Item>
-
-                <Form.Item
-                  name="isPublish"
-                  label={t("PUBLISH_PAGE")}
-                  valuePropName="checked"
-                  getValueFromEvent={(value) => value}
-                >
-                  <Switch
-                    checkedChildren={t("YES")}
-                    unCheckedChildren={t("NO")}
-                  />
-                </Form.Item>
-              </div>
-            </Form>
-            <motion.button
-              type="button"
-              onClick={() => form.submit()}
-              whileTap={{ scale: 0.9 }}
-              className="bg-ayda-pink-dark hover:bg-ayda-blue transition-colors duration-300 ease-in h-[39.6px] text-white py-[7px] px-[11px] rounded-[8px] flex justify-center items-center gap-2"
-            >
-              {true && (
-                <div className="animate-spin border-t-2 border-white border-solid rounded-full w-4 h-4" />
-              )}
-
-              <p className="font-medium">{t("SAVE_CHANGES")}</p>
-            </motion.button>
-          </div>
-        </Modal>
       </ConfigProvider>
     </div>
   );

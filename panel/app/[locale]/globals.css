@@ -76,4 +76,8 @@ b, strong {
   height: 0;
   pointer-events: none;
 }
+
+.subPages thead {
+  display: none !important;
+}
 /* =================== TIPTAP STYLES ENDS HERE =================== */

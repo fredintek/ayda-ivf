@@ -180,6 +180,7 @@ export class PageService {
       where: {
         slug,
       },
+      relations: ['parentPage', 'sections', 'treatment'],
     });
 
     if (!targetPage) {
