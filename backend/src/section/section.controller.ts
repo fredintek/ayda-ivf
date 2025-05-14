@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Delete,
+  Get,
   Param,
   ParseIntPipe,
   Patch,
@@ -23,6 +24,8 @@ import {
 import { FileSizeValidationPipe } from 'src/home/dtos/fileSizeValidation.dto';
 import { mergeFilesIntoData, mergeFilesIntoObject } from 'src/utils/helpers';
 import { UpdateSectionDto } from './dtos/updateSection.dto';
+import { Auth } from 'src/auth/decorators/auth-decorator';
+import { AuthType } from 'src/auth/enums/auth-type.enum';
 
 @Controller('section')
 export class SectionController {
@@ -32,6 +35,12 @@ export class SectionController {
      */
     private readonly sectionService: SectionService,
   ) {}
+
+  @Get(':sectionId')
+  @Auth(AuthType.None)
+  getSectionById(@Param('sectionId', ParseIntPipe) sectionId: number) {
+    return this.sectionService.getSectionById(sectionId);
+  }
 
   @Post('page/:pageId')
   @UseInterceptors(AnyFilesInterceptor())

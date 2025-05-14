@@ -39,7 +39,7 @@ const EditPages = (props: Props) => {
       >
         <EditSinglePage data={getPageBySlugData} />
 
-        <PageSectionDisplay />
+        <PageSectionDisplay data={getPageBySlugData} />
       </ConfigProvider>
     </div>
   );

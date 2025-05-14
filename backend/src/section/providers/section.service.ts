@@ -8,7 +8,6 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Section } from '../section.entity';
 import { DataSource, Repository } from 'typeorm';
 import {
-  CreateSectionArrayDto,
   CreateSectionDto,
   CreateSectionDtoWithFiles,
 } from '../dtos/createSection.dto';
@@ -188,5 +187,19 @@ export class SectionService {
     return {
       message: 'Section deleted successfully',
     };
+  }
+
+  // get section by ID
+  public async getSectionById(sectionId: number) {
+    const targetSection = await this.sectionRepo.findOne({
+      where: { id: sectionId },
+      relations: ['page'],
+    });
+
+    if (!targetSection) {
+      throw new NotFoundException('Section not found');
+    }
+
+    return targetSection;
   }
 }
