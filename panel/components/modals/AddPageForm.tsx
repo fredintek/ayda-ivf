@@ -1,21 +1,45 @@
 "use client";
 import { Form, Input, InputNumber, Modal, Select, Switch } from "antd";
-import React from "react";
+import React, { useEffect } from "react";
 import CustomFormRequiredMark from "../CustomFormRequiredMark";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { motion } from "framer-motion";
+import { PageTypeEnum } from "@/constants/enums";
+import {
+  useAddPageMutation,
+  useGetBasePagesQuery,
+} from "@/redux/api/pagesApiSlice";
+import toast from "react-hot-toast";
+import { getErrorMessage } from "@/utils/helpers";
 
 type Props = {
   isFormOpen: boolean;
   setIsFormOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  subPages: any[];
 };
 
-const AddPageForm = ({ isFormOpen, setIsFormOpen }: Props) => {
+const AddPageForm = ({ isFormOpen, setIsFormOpen, subPages = [] }: Props) => {
   const t = useTranslations();
   const [form] = Form.useForm();
+  const locale = useLocale();
 
-  const handleAddPage = (values: any) => {
-    console.log("cleaned values", values);
+  const [
+    addPageFn,
+    {
+      isLoading: addPageIsLoading,
+      isSuccess: addPageIsSuccess,
+      isError: addPageIsError,
+      error: addPageError,
+    },
+  ] = useAddPageMutation();
+  const { refetch: basePageRefetchFn } = useGetBasePagesQuery(undefined);
+
+  const handleAddPage = async (values: any) => {
+    try {
+      await addPageFn(values).unwrap();
+    } catch (error) {
+      console.error(error);
+    }
   };
 
   const pageType = [
@@ -28,6 +52,21 @@ const AddPageForm = ({ isFormOpen, setIsFormOpen }: Props) => {
       value: "treatment",
     },
   ];
+
+  useEffect(() => {
+    if (addPageIsSuccess) {
+      toast.success(t("CREATED_SUCCESSFULLY"));
+      basePageRefetchFn();
+      setIsFormOpen(false);
+      form.resetFields();
+    }
+
+    if (addPageIsError) {
+      const error = addPageError as any;
+      toast.error(getErrorMessage(error));
+    }
+  }, [addPageIsError, addPageIsSuccess, addPageError]);
+
   return (
     <Modal
       onCancel={() => {
@@ -65,7 +104,7 @@ const AddPageForm = ({ isFormOpen, setIsFormOpen }: Props) => {
               },
             ]}
             label={t("PAGE_TYPE")}
-            name="pageType"
+            name="type"
           >
             <Select
               size="large"
@@ -78,18 +117,51 @@ const AddPageForm = ({ isFormOpen, setIsFormOpen }: Props) => {
 
           {/* Parent Page */}
           <Form.Item
-            help={t("PARENT_PAGE_HELP_TEXT")}
-            label={t("PARENT_PAGE")}
-            name="parent"
+            className="!m-0"
+            shouldUpdate={(prev, curr) => prev.type !== curr.type}
           >
-            <Select
-              size="large"
-              placeholder={t("PLACEHOLDER_PREFIX", {
-                name: t("PARENT_PAGE"),
-              })}
-              allowClear
-              options={[]}
-            />
+            {({ getFieldValue, setFieldsValue }) => {
+              const pageType = getFieldValue("type");
+              const isPageType = pageType === PageTypeEnum.TREATMENT;
+
+              if (isPageType) {
+                const matchingSubPage = subPages?.find(
+                  (item) => item?.type === pageType
+                );
+                // Set parentPageId if not already set
+                const currentParentId = getFieldValue("parentPageId");
+                if (
+                  matchingSubPage?.id &&
+                  currentParentId !== matchingSubPage.id
+                ) {
+                  setFieldsValue({ parentPageId: matchingSubPage.id });
+                }
+              }
+              return (
+                <Form.Item
+                  help={t("PARENT_PAGE_HELP_TEXT")}
+                  label={t("PARENT_PAGE")}
+                  name="parentPageId"
+                >
+                  <Select
+                    size="large"
+                    placeholder={t("PLACEHOLDER_PREFIX", {
+                      name: t("PARENT_PAGE"),
+                    })}
+                    disabled={pageType === PageTypeEnum.TREATMENT}
+                    allowClear
+                    options={
+                      subPages?.length > 0
+                        ? subPages?.map((subPage: any) => ({
+                            label: subPage?.title[locale],
+                            value: subPage?.id,
+                          }))
+                        : []
+                    }
+                  />
+                </Form.Item>
+              );
+            }}
           </Form.Item>
 
           {/* Page Title */}
@@ -103,7 +175,7 @@ const AddPageForm = ({ isFormOpen, setIsFormOpen }: Props) => {
               },
             ]}
             label={t("PAGE_TITLE")}
-            name="title"
+            name={["title", locale]}
           >
             <Input
               size="large"
@@ -116,13 +188,13 @@ const AddPageForm = ({ isFormOpen, setIsFormOpen }: Props) => {
           {/* FOR TREATMENT */}
           <Form.Item className="!m-0" shouldUpdate>
             {() => {
-              const pageType = form.getFieldsValue().pageType;
+              const pageType = form.getFieldsValue().type;
               if (pageType !== "treatment") return null;
               return (
                 <div>
                   {/* price */}
                   <Form.Item
-                    name="price"
+                    name={["treatment", "price"]}
                     label={`${t("PRICE")} (${t("EURO")})`}
                     rules={[
                       {
@@ -145,7 +217,7 @@ const AddPageForm = ({ isFormOpen, setIsFormOpen }: Props) => {
 
                   {/* price type */}
                   <Form.Item
-                    name="priceType"
+                    name={["treatment", "priceType", locale]}
                     label={t("PRICE_TYPE")}
                     rules={[
                       {
@@ -166,7 +238,7 @@ const AddPageForm = ({ isFormOpen, setIsFormOpen }: Props) => {
 
                   {/* publish page */}
                   <Form.Item
-                    name="isPublish"
+                    name={["treatment", "isPublish"]}
                     label={t("PUBLISH_PAGE")}
                     valuePropName="checked"
                     getValueFromEvent={(value) => value}
@@ -187,7 +259,7 @@ const AddPageForm = ({ isFormOpen, setIsFormOpen }: Props) => {
           whileTap={{ scale: 0.9 }}
           className="bg-ayda-pink-dark hover:bg-ayda-blue transition-colors duration-300 ease-in h-[39.6px] text-white py-[7px] px-[11px] rounded-[8px] flex justify-center items-center gap-2"
         >
-          {true && (
+          {addPageIsLoading && (
             <div className="animate-spin border-t-2 border-white border-solid rounded-full w-4 h-4" />
           )}
 

@@ -5,6 +5,7 @@ import {
   Get,
   Param,
   ParseIntPipe,
+  Patch,
   Post,
 } from '@nestjs/common';
 import { Roles } from 'src/auth/decorators/role.decorator';
@@ -13,6 +14,7 @@ import { PageService } from './providers/page.service';
 import { CreatePageDto } from './dtos/createPage.dto';
 import { Auth } from 'src/auth/decorators/auth-decorator';
 import { AuthType } from 'src/auth/enums/auth-type.enum';
+import { UpdatePageDto } from './dtos/updatePage.dto';
 
 @Controller('page')
 export class PageController {
@@ -27,6 +29,15 @@ export class PageController {
   @Roles(RoleType.Admin)
   createPage(@Body() createPageDto: CreatePageDto) {
     return this.pageService.createPage(createPageDto);
+  }
+
+  @Patch(':pageId')
+  @Roles(RoleType.Admin, RoleType.Editor)
+  updatePage(
+    @Param('pageId', ParseIntPipe) pageId: number,
+    @Body() updatePageDto: UpdatePageDto,
+  ) {
+    return this.pageService.updatePage(pageId, updatePageDto);
   }
 
   @Get('all')

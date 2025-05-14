@@ -5,6 +5,12 @@ import { Form, Input, InputNumber, Modal, Switch } from "antd";
 import { useLocale, useTranslations } from "next-intl";
 import CustomFormRequiredMark from "../CustomFormRequiredMark";
 import { Page } from "@/constants/enums";
+import {
+  useGetBasePagesQuery,
+  useUpdatePageMutation,
+} from "@/redux/api/pagesApiSlice";
+import toast from "react-hot-toast";
+import { getErrorMessage } from "@/utils/helpers";
 
 type Props = {
   isFormOpen: boolean;
@@ -20,8 +26,26 @@ const EditPageForm = ({ isFormOpen, setIsFormOpenActions }: Props) => {
   const locale = useLocale();
   const [form] = Form.useForm();
 
-  const handleEditPage = (values: any) => {
-    console.log("values", values);
+  const [
+    updatePageFn,
+    {
+      isLoading: updatePageIsLoading,
+      isSuccess: updatePageIsSuccess,
+      isError: updatePageIsError,
+      error: updatePageError,
+    },
+  ] = useUpdatePageMutation();
+  const { refetch: basePageRefetchFn } = useGetBasePagesQuery(undefined);
+
+  const handleEditPage = async (values: any) => {
+    try {
+      await updatePageFn({
+        pageId: Number(setIsFormOpenActions.record?.key),
+        body: values,
+      }).unwrap();
+    } catch (error) {
+      console.error(error);
+    }
   };
 
   useEffect(() => {
@@ -31,6 +55,20 @@ const EditPageForm = ({ isFormOpen, setIsFormOpenActions }: Props) => {
       });
     }
   }, [form, setIsFormOpenActions.record]);
+
+  useEffect(() => {
+    if (updatePageIsSuccess) {
+      toast.success(t("CREATED_SUCCESSFULLY"));
+      basePageRefetchFn();
+      setIsFormOpenActions.setIsFormOpen(false);
+      form.resetFields();
+    }
+
+    if (updatePageIsError) {
+      const error = updatePageError as any;
+      toast.error(getErrorMessage(error));
+    }
+  }, [updatePageIsError, updatePageIsSuccess, updatePageError]);
   return (
     <Modal
       onCancel={() => {
@@ -163,7 +201,7 @@ const EditPageForm = ({ isFormOpen, setIsFormOpenActions }: Props) => {
           whileTap={{ scale: 0.9 }}
           className="bg-ayda-pink-dark hover:bg-ayda-blue transition-colors duration-300 ease-in h-[39.6px] text-white py-[7px] px-[11px] rounded-[8px] flex justify-center items-center gap-2"
         >
-          {true && (
+          {updatePageIsLoading && (
             <div className="animate-spin border-t-2 border-white border-solid rounded-full w-4 h-4" />
           )}
 

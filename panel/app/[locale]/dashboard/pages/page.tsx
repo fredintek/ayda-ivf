@@ -1,6 +1,6 @@
 "use client";
-import { ConfigProvider, Table, TableColumnsType } from "antd";
-import React, { useState } from "react";
+import { ConfigProvider, Popconfirm, Table, TableColumnsType } from "antd";
+import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { useLocale, useTranslations } from "next-intl";
 import {
@@ -9,11 +9,16 @@ import {
   EditOutlined,
   RightOutlined,
 } from "@ant-design/icons";
-import { useGetBasePagesQuery } from "@/redux/api/pagesApiSlice";
+import {
+  useDeletePageMutation,
+  useGetBasePagesQuery,
+} from "@/redux/api/pagesApiSlice";
 import AddPageForm from "@/components/modals/AddPageForm";
 import { Page, PageTypeEnum } from "@/constants/enums";
 import { Link } from "@/i18n/navigation";
 import EditPageForm from "@/components/modals/EditPageForm";
+import toast from "react-hot-toast";
+import { getErrorMessage } from "@/utils/helpers";
 
 type Props = {};
 
@@ -32,6 +37,24 @@ const page = (props: Props) => {
   } = useGetBasePagesQuery(undefined, {
     refetchOnFocus: true,
   });
+
+  const [
+    deletePageFn,
+    {
+      isLoading: deletePageIsLoading,
+      isSuccess: deletePageIsSuccess,
+      isError: deletePageIsError,
+      error: deletePageError,
+    },
+  ] = useDeletePageMutation();
+
+  const handleDeletePage = async (pageId: number) => {
+    try {
+      await deletePageFn(pageId).unwrap();
+    } catch (error) {
+      console.error(error);
+    }
+  };
 
   // console.log("basePageData", basePageData?.data);
 
@@ -92,12 +115,17 @@ const page = (props: Props) => {
               </Link>
             )}
 
-            <motion.button
-              whileTap={{ scale: 0.9 }}
-              className="w-6 h-6 border border-red-500 rounded-md flex justify-center items-center"
+            <Popconfirm
+              title={t("ARE_YOU_SURE")}
+              onConfirm={() => handleDeletePage(Number(record?.key))}
             >
-              <DeleteOutlined className="text-red-500" />
-            </motion.button>
+              <motion.button
+                whileTap={{ scale: 0.9 }}
+                className="w-6 h-6 border border-red-500 rounded-md flex justify-center items-center"
+              >
+                <DeleteOutlined className="text-red-500" />
+              </motion.button>
+            </Popconfirm>
           </div>
         );
       },
@@ -122,17 +150,34 @@ const page = (props: Props) => {
             <EditOutlined />
           </Link>
 
-          <motion.button
-            whileTap={{ scale: 0.9 }}
-            className="w-6 h-6 border border-red-500 rounded-md flex justify-center items-center"
+          <Popconfirm
+            title={t("ARE_YOU_SURE")}
+            onConfirm={() => handleDeletePage(Number(record?.key))}
           >
-            <DeleteOutlined className="text-red-500" />
-          </motion.button>
+            <motion.button
+              whileTap={{ scale: 0.9 }}
+              className="w-6 h-6 border border-red-500 rounded-md flex justify-center items-center"
+            >
+              <DeleteOutlined className="text-red-500" />
+            </motion.button>
+          </Popconfirm>
         </div>
       ),
     },
   ];
   // ================= TABLE CONFIGURATIONS ENDS HERE =========================
+
+  useEffect(() => {
+    if (deletePageIsSuccess) {
+      toast.success(t("DELETED_SUCCESSFULLY"));
+      basePageRefetchFn();
+    }
+
+    if (deletePageIsError) {
+      const error = deletePageError as any;
+      toast.error(getErrorMessage(error));
+    }
+  }, [deletePageIsError, deletePageIsSuccess, deletePageError]);
 
   return (
     <div className="min-h-full flex flex-col gap-5 md:gap-10">
@@ -167,7 +212,7 @@ const page = (props: Props) => {
             dataSource={data}
             rowKey="key"
             pagination={false}
-            loading={basePageIsLoading}
+            loading={basePageIsLoading || deletePageIsLoading}
             expandable={{
               expandIcon: ({ expanded, onExpand, record }) =>
                 record.subPages && record.subPages?.length > 0 ? (
@@ -194,6 +239,10 @@ const page = (props: Props) => {
         <AddPageForm
           isFormOpen={isAddPageFormOpen}
           setIsFormOpen={setIsAddPageFormOpen}
+          subPages={basePageData?.data?.filter(
+            (item: any) =>
+              item.type !== PageTypeEnum.HOME && item.type !== PageTypeEnum.FAQ
+          )}
         />
 
         <EditPageForm

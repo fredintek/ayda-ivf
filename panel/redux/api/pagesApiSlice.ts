@@ -23,6 +23,32 @@ export const pagesApiSlice = apiSlice.injectEndpoints({
         url: `page/slug/${slug}`,
       }),
     }),
+
+    // Add page
+    addPage: builder.mutation({
+      query: (body) => ({
+        url: "page",
+        method: "POST",
+        body,
+      }),
+    }),
+
+    // Update page
+    updatePage: builder.mutation({
+      query: ({ pageId, body }) => ({
+        url: `page/${pageId}`,
+        method: "PATCH",
+        body,
+      }),
+    }),
+
+    // delete page
+    deletePage: builder.mutation({
+      query: (pageId: number) => ({
+        url: `page/${pageId}`,
+        method: "DELETE",
+      }),
+    }),
   }),
 });
 
@@ -30,4 +56,7 @@ export const {
   useGetAllPagesQuery,
   useGetBasePagesQuery,
   useLazyGetPageBySlugQuery,
+  useAddPageMutation,
+  useDeletePageMutation,
+  useUpdatePageMutation,
 } = pagesApiSlice;

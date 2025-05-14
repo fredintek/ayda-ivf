@@ -1,3 +1,4 @@
+import "@ant-design/v5-patch-for-react-19";
 import "./globals.css";
 import "@fortawesome/fontawesome-svg-core/styles.css";
 import { config } from "@fortawesome/fontawesome-svg-core";

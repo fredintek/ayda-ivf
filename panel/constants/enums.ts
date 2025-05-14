@@ -17,3 +17,9 @@ export interface Page {
   slug: string;
   subPages?: Page[] | null;
 }
+
+export enum RoleType {
+  Editor = "editor",
+  Admin = "admin",
+  Viewer = "viewer",
+}

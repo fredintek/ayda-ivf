@@ -11,7 +11,11 @@ import { DataSource, IsNull, Not, Repository } from 'typeorm';
 import { Section } from 'src/section/section.entity';
 import { Treatment } from 'src/treatment/treatment.entity';
 import { CreatePageDto } from '../dtos/createPage.dto';
-import { normalizeTranslatableText } from 'src/utils/helpers';
+import {
+  mergeTranslatableText,
+  normalizeTranslatableText,
+} from 'src/utils/helpers';
+import { UpdatePageDto } from '../dtos/updatePage.dto';
 
 @Injectable()
 export class PageService {
@@ -115,6 +119,43 @@ export class PageService {
     }
   }
 
+  public async updatePage(pageId: number, updatePageDto: UpdatePageDto) {
+    const targetPage = await this.pageRepo.findOne({
+      where: {
+        id: pageId,
+      },
+      relations: ['treatment', 'sections', 'parentPage', 'subPages'],
+    });
+
+    if (!targetPage) {
+      throw new NotFoundException('page does not exists');
+    }
+
+    targetPage.title =
+      mergeTranslatableText(targetPage.title, updatePageDto.title) ??
+      targetPage.title;
+
+    // check if treatment page the update the treatment
+    if (
+      updatePageDto.type === PageTypeEnum.TREATMENT &&
+      updatePageDto.treatment
+    ) {
+      targetPage.treatment.priceType =
+        mergeTranslatableText(
+          targetPage.treatment.priceType,
+          updatePageDto.treatment.priceType,
+        ) ?? targetPage.treatment.priceType;
+      targetPage.treatment.price =
+        updatePageDto.treatment.price ?? targetPage.treatment.price;
+      targetPage.treatment.isPublish =
+        updatePageDto.treatment.isPublish ?? targetPage.treatment.isPublish;
+    }
+
+    const savedPage = await this.pageRepo.save(targetPage);
+
+    return savedPage;
+  }
+
   // get all pages
   public async getAllPages() {
     const pages = await this.pageRepo.find({
@@ -165,6 +206,7 @@ export class PageService {
       where: {
         id: pageId,
       },
+      relations: ['treatment', 'sections', 'parentPage', 'subPages'],
     });
 
     if (!targetPage) {
@@ -180,7 +222,7 @@ export class PageService {
       where: {
         slug,
       },
-      relations: ['parentPage', 'sections', 'treatment'],
+      relations: ['treatment', 'sections', 'parentPage', 'subPages'],
     });
 
     if (!targetPage) {
