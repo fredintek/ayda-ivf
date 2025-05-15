@@ -7,6 +7,7 @@ import {
   DeleteOutlined,
   DownOutlined,
   EditOutlined,
+  PlusOutlined,
   RightOutlined,
 } from "@ant-design/icons";
 import {
@@ -107,12 +108,20 @@ const page = (props: Props) => {
                 <EditOutlined />
               </motion.button>
             ) : (
-              <Link
-                href={`pages/${record?.slug}/edit`}
-                className="w-6 h-6 border border-gray-300 rounded-md flex justify-center items-center hover:text-inherit"
-              >
-                <EditOutlined />
-              </Link>
+              <div className="flex items-center gap-2">
+                <Link
+                  href={`pages/${record?.slug}/add`}
+                  className="w-6 h-6 border border-gray-300 rounded-md flex justify-center items-center hover:text-inherit"
+                >
+                  <PlusOutlined />
+                </Link>
+                <Link
+                  href={`pages/${record?.slug}/edit`}
+                  className="w-6 h-6 border border-gray-300 rounded-md flex justify-center items-center hover:text-inherit"
+                >
+                  <EditOutlined />
+                </Link>
+              </div>
             )}
 
             <Popconfirm
@@ -143,6 +152,13 @@ const page = (props: Props) => {
       width: "25%",
       render: (_, record) => (
         <div className="flex items-center gap-2">
+          <Link
+            href={`pages/${record?.slug}/add`}
+            className="w-6 h-6 border border-gray-300 rounded-md flex justify-center items-center hover:text-inherit"
+          >
+            <PlusOutlined />
+          </Link>
+
           <Link
             href={`pages/${record?.slug}/edit`}
             className="w-6 h-6 border border-gray-300 rounded-md flex justify-center items-center hover:text-inherit"

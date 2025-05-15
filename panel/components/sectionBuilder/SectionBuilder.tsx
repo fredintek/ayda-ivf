@@ -1,5 +1,5 @@
 import { Lato } from "next/font/google";
-import React from "react";
+import React, { useEffect } from "react";
 import { ConfigProvider, Form } from "antd";
 import { PlusOutlined } from "@ant-design/icons";
 import SectionCard from "./SectionCard";
@@ -7,6 +7,9 @@ import { motion } from "framer-motion";
 import CustomFormRequiredMark from "../CustomFormRequiredMark";
 import { useTranslations } from "next-intl";
 import toast from "react-hot-toast";
+import { useGetBasePagesQuery } from "@/redux/api/pagesApiSlice";
+import { useCreateSectionMutation } from "@/redux/api/sectionApiSlice";
+import { getErrorMessage } from "@/utils/helpers";
 
 const latoFont = Lato({
   variable: "--font-lato",
@@ -15,65 +18,105 @@ const latoFont = Lato({
 });
 
 type Props = {
-  pageId?: number;
+  pageId: number;
 };
 
 const SectionBuilder = ({ pageId }: Props) => {
   const t = useTranslations();
   const [form] = Form.useForm();
 
-  const handleSubmit = (values: any) => {
-    if (
-      !values.sections ||
-      (Array.isArray(values.sections) && !(values.sections.length > 0))
-    ) {
-      toast.error(t("EMPTY_FORM_MESSAGE"));
-      return;
-    }
-    const cleanedData = values.sections.map((section: any) => {
-      const formattedSection: any = {
-        title: section.title,
-        description: section.description,
-      };
+  const { refetch: basePageRefetchFn } = useGetBasePagesQuery(undefined);
+  const [
+    createSectionFn,
+    {
+      isLoading: createSectionIsLoading,
+      isSuccess: createSectionIsSuccess,
+      isError: createSectionIsError,
+      error: createSectionError,
+    },
+  ] = useCreateSectionMutation();
 
-      // Optional: table
+  const handleSubmit = async (values: any) => {
+    try {
+      const formData = new FormData();
       if (
-        section.table?.headers?.length &&
-        section.table?.rows?.length &&
-        Array.isArray(section.table.rows)
+        !values.sections ||
+        (Array.isArray(values.sections) && !(values.sections.length > 0))
       ) {
-        formattedSection.table = {
-          headers: section.table.headers,
-          rows: section.table.rows,
-        };
+        toast.error(t("EMPTY_FORM_MESSAGE"));
+        return;
       }
 
-      // Optional: image
-      if (
-        section.image &&
-        Array.isArray(section.image) &&
-        section.image.length > 0
-      ) {
-        // If image is stored as file object, extract URL or filename
-        formattedSection.image = section.image.map(
-          (obj: any) => obj.originFileObj
+      values.sections.forEach((obj: any, idx: number) => {
+        formData.append(`sections[${idx}][title]`, JSON.stringify(obj.title));
+        formData.append(
+          `sections[${idx}][description]`,
+          JSON.stringify(obj.description)
         );
-      }
 
-      // Optional: disclaimer
-      if (
-        section.disclaimer &&
-        Object.values(section.disclaimer).some(Boolean)
-      ) {
-        formattedSection.disclaimer = section.disclaimer;
-      }
+        // Disclaimer (optional)
+        if (obj.disclaimer && Object.values(obj.disclaimer).some(Boolean)) {
+          formData.append(
+            `sections[${idx}][disclaimer]`,
+            JSON.stringify(obj.disclaimer)
+          );
+        }
 
-      return formattedSection;
-    });
+        // Table (optional)
+        if (
+          obj.table?.headers?.length &&
+          obj.table?.rows?.length &&
+          Array.isArray(obj.table.rows)
+        ) {
+          formData.append(
+            `sections[${idx}][table][headers]`,
+            JSON.stringify(obj.table?.headers)
+          );
+          obj.table?.rows?.forEach((row: any, rowIdx: number) => {
+            formData.append(
+              `sections[${idx}][table][rows][${rowIdx}]`,
+              JSON.stringify(row)
+            );
+          });
+        }
 
-    console.log("Final Data for DB:", cleanedData);
+        // Images (optional)
+        if (obj.image && obj.image.length && Array.isArray(obj.image)) {
+          obj.image?.forEach((img: any, imgIdx: number) => {
+            formData.append(
+              `sections[${idx}][image][${imgIdx}]`,
+              img.originFileObj
+            );
+          });
+        }
+      });
+
+      await createSectionFn({
+        pageId,
+        body: formData,
+      }).unwrap();
+
+      // Log for debugging
+      // for (const [key, value] of formData.entries()) {
+      //   console.log(`${key}:`, value);
+      // }
+    } catch (error) {
+      console.error(error);
+    }
     form.resetFields();
   };
+
+  useEffect(() => {
+    if (createSectionIsSuccess) {
+      toast.success(t("CREATED_SUCCESSFULLY"));
+      basePageRefetchFn();
+    }
+
+    if (createSectionIsError) {
+      const error = createSectionError as any;
+      toast.error(getErrorMessage(error));
+    }
+  }, [createSectionIsError, createSectionIsSuccess, createSectionError]);
 
   return (
     <div>
@@ -144,6 +187,9 @@ const SectionBuilder = ({ pageId }: Props) => {
             whileTap={{ scale: 0.9 }}
             className="bg-ayda-pink-dark hover:bg-ayda-blue transition-colors duration-300 ease-in h-[39.6px] text-white py-[7px] px-[11px] rounded-[8px] flex justify-center items-center gap-2 mt-4"
           >
+            {createSectionIsLoading && (
+              <div className="animate-spin border-t-2 border-white border-solid rounded-full w-4 h-4" />
+            )}
             <p className="font-medium">{t("SUBMIT")}</p>
           </motion.button>
         </Form>

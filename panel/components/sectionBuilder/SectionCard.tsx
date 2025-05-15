@@ -104,7 +104,12 @@ const SectionCard = ({ name, restField, onRemove, form }: any) => {
           valuePropName="fileList"
           getValueFromEvent={(e) => (Array.isArray(e) ? e : e.fileList)}
         >
-          <Upload name="image" listType="picture" beforeUpload={() => false}>
+          <Upload
+            name="image"
+            listType="picture"
+            beforeUpload={() => false}
+            multiple
+          >
             <motion.button
               type="button"
               whileTap={{ scale: 0.9 }}

@@ -28,7 +28,7 @@ const FaqCard = ({ name, restField, onRemove }: any) => {
     <Card
       title={t("FAQ")}
       style={{ marginBottom: 24 }}
-      className="w-full max-w-[1024px]"
+      className="w-full"
       extra={
         <motion.button
           type="button"
@@ -44,7 +44,7 @@ const FaqCard = ({ name, restField, onRemove }: any) => {
       <Space direction="vertical" style={{ width: "100%" }}>
         <Form.Item
           {...restField}
-          name={[name, "question", langValue]}
+          name={[name, "title", langValue]}
           label={t("QUESTION")}
           rules={[
             {
@@ -60,7 +60,7 @@ const FaqCard = ({ name, restField, onRemove }: any) => {
         </Form.Item>
 
         <Form.Item
-          name={[name, "answer", langValue]}
+          name={[name, "description", langValue]}
           label={t("ANSWER")}
           rules={[
             {

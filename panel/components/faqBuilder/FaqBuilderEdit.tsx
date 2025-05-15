@@ -7,6 +7,9 @@ import Richtext from "../richtext/Richtext";
 import CustomFormRequiredMark from "../CustomFormRequiredMark";
 import { Lato } from "next/font/google";
 import toast from "react-hot-toast";
+import { useUpdateSectionMutation } from "@/redux/api/sectionApiSlice";
+import { getErrorMessage } from "@/utils/helpers";
+import { useGetBasePagesQuery } from "@/redux/api/pagesApiSlice";
 
 const latoFont = Lato({
   variable: "--font-lato",
@@ -15,7 +18,7 @@ const latoFont = Lato({
 });
 
 type Props = {
-  defaultData?: any;
+  defaultData: any;
 };
 
 const FaqBuilderEdit = ({ defaultData }: Props) => {
@@ -37,29 +40,57 @@ const FaqBuilderEdit = ({ defaultData }: Props) => {
 
   const langValue = languages.find((item) => item.value === locale)
     ?.value as string;
-  // const langLabel = languages.find((item) => item.value === locale)?.label;
 
-  const handleSubmit = (values: any) => {
-    const formattedSection: any = {
-      question: values.question,
-      answer: values.answer,
-    };
+  const { refetch: basePageRefetchFn } = useGetBasePagesQuery(undefined);
+  const [
+    updateSectionFn,
+    {
+      isLoading: updateSectionIsLoading,
+      isSuccess: updateSectionIsSuccess,
+      isError: updateSectionIsError,
+      error: updateSectionError,
+    },
+  ] = useUpdateSectionMutation();
 
-    console.log("Final Data for DB:", formattedSection);
+  const handleSubmit = async (values: any) => {
+    try {
+      const formattedSection: any = {
+        title: values.title,
+        description: values.description,
+      };
+      await updateSectionFn({
+        sectionId: defaultData?.id as number,
+        body: formattedSection,
+      }).unwrap();
+    } catch (error) {
+      console.error(error);
+    }
   };
 
   useEffect(() => {
-    if (form) {
+    if (defaultData) {
       form.setFieldsValue({
-        question: {
-          en: "fvd",
+        title: {
+          [locale]: defaultData?.title[locale],
         },
-        answer: {
-          en: "<p>fdg</p>",
+        description: {
+          [locale]: defaultData?.description[locale],
         },
       });
     }
-  }, [form]);
+  }, [form, defaultData]);
+
+  useEffect(() => {
+    if (updateSectionIsSuccess) {
+      toast.success(t("UPDATED_SUCCESSFULLY"));
+      basePageRefetchFn();
+    }
+
+    if (updateSectionIsError) {
+      const error = updateSectionError as any;
+      toast.error(getErrorMessage(error));
+    }
+  }, [updateSectionIsError, updateSectionIsSuccess, updateSectionError]);
 
   return (
     <ConfigProvider
@@ -92,15 +123,11 @@ const FaqBuilderEdit = ({ defaultData }: Props) => {
           toast.error(errorMessage);
         }}
       >
-        <Card
-          title={t("FAQ")}
-          style={{ marginBottom: 24 }}
-          className="w-full max-w-[1024px]"
-        >
+        <Card title={t("FAQ")} style={{ marginBottom: 24 }} className="w-full">
           <Space direction="vertical" style={{ width: "100%" }}>
             {/* question */}
             <Form.Item
-              name={["question", langValue]}
+              name={["title", langValue]}
               label={t("QUESTION")}
               rules={[
                 {
@@ -117,7 +144,7 @@ const FaqBuilderEdit = ({ defaultData }: Props) => {
 
             {/* answer */}
             <Form.Item
-              name={["answer", langValue]}
+              name={["description", langValue]}
               label={t("ANSWER")}
               rules={[
                 {
@@ -146,6 +173,9 @@ const FaqBuilderEdit = ({ defaultData }: Props) => {
           whileTap={{ scale: 0.9 }}
           className="bg-ayda-pink-dark hover:bg-ayda-blue transition-colors duration-300 ease-in h-[39.6px] text-white py-[7px] px-[11px] rounded-[8px] flex justify-center items-center gap-2 mt-4"
         >
+          {updateSectionIsLoading && (
+            <div className="animate-spin border-t-2 border-white border-solid rounded-full w-4 h-4" />
+          )}
           <p className="font-medium">{t("SAVE_CHANGES")}</p>
         </motion.button>
       </Form>

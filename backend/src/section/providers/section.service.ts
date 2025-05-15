@@ -131,16 +131,16 @@ export class SectionService {
       const { title, description, disclaimer, table, type } = updateSectionDto;
 
       // Apply updates to the target section
-      targetSection.title = mergeTranslatableText(targetSection.title, title);
-      targetSection.description = mergeTranslatableText(
-        targetSection.description,
-        description,
-      );
-      targetSection.disclaimer = mergeTranslatableText(
-        targetSection.disclaimer,
-        disclaimer,
-      );
-      targetSection.type = type ?? targetSection.type;
+      targetSection.title =
+        mergeTranslatableText(targetSection.title, title) ??
+        targetSection.title;
+      targetSection.description =
+        mergeTranslatableText(targetSection.description, description) ??
+        targetSection.description;
+      targetSection.disclaimer =
+        mergeTranslatableText(targetSection.disclaimer, disclaimer) ??
+        targetSection.disclaimer;
+      // targetSection.type = type ?? targetSection.type;
       targetSection.table = table ?? targetSection.table;
 
       // handle images if provided

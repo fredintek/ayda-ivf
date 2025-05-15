@@ -1,19 +1,41 @@
+"use client";
 import { Page } from "@/constants/enums";
 import { DeleteOutlined, EditOutlined } from "@ant-design/icons";
 import { Popconfirm, Table, TableColumnsType } from "antd";
 import { useLocale, useTranslations } from "next-intl";
 import { motion } from "framer-motion";
-import React from "react";
+import React, { useEffect } from "react";
 import { Link } from "@/i18n/navigation";
+import { useDeleteMutation } from "@/redux/api/sectionApiSlice";
+import toast from "react-hot-toast";
+import { getErrorMessage } from "@/utils/helpers";
 
 type Props = {
   data: any;
+  getPageBySlugFn: any;
 };
 
-const PageSectionDisplay = ({ data }: Props) => {
+const PageSectionDisplay = ({ data, getPageBySlugFn }: Props) => {
   const t = useTranslations();
   const locale = useLocale();
-  console.log("data sections", data?.sections);
+
+  const [
+    deleteSectionFn,
+    {
+      isLoading: deleteSectionIsLoading,
+      isSuccess: deleteSectionIsSuccess,
+      isError: deleteSectionIsError,
+      error: deleteSectionError,
+    },
+  ] = useDeleteMutation();
+
+  const handleDeleteSection = async (pageId: number) => {
+    try {
+      await deleteSectionFn(pageId).unwrap();
+    } catch (error) {
+      console.error(error);
+    }
+  };
 
   // ================= TABLE CONFIGURATIONS STARTS HERE =========================
   const tableData: Page[] = data?.sections?.map((data: any) => ({
@@ -52,7 +74,10 @@ const PageSectionDisplay = ({ data }: Props) => {
               <EditOutlined />
             </Link>
 
-            <Popconfirm title={t("ARE_YOU_SURE")}>
+            <Popconfirm
+              title={t("ARE_YOU_SURE")}
+              onConfirm={() => handleDeleteSection(Number(record?.key))}
+            >
               <motion.button
                 whileTap={{ scale: 0.9 }}
                 className="w-6 h-6 border border-red-500 rounded-md flex justify-center items-center"
@@ -67,13 +92,30 @@ const PageSectionDisplay = ({ data }: Props) => {
   ];
   // ================= TABLE CONFIGURATIONS ENDS HERE =========================
 
+  useEffect(() => {
+    if (deleteSectionIsSuccess) {
+      toast.success(t("DELETED_SUCCESSFULLY"));
+      getPageBySlugFn(data?.slug);
+    }
+
+    if (deleteSectionIsError) {
+      const error = deleteSectionError as any;
+      toast.error(getErrorMessage(error));
+    }
+  }, [deleteSectionIsError, deleteSectionIsSuccess, deleteSectionError]);
+
   return (
     <section className="h-full bg-white rounded-lg p-4 overflow-y-auto">
       <p className="mb-3 font-bold capitalize text-lg md:text-xl text-center">
         {t("SECTIONS")}
       </p>
 
-      <Table columns={column} dataSource={tableData || []} pagination={false} />
+      <Table
+        columns={column}
+        dataSource={tableData || []}
+        pagination={false}
+        loading={deleteSectionIsLoading}
+      />
     </section>
   );
 };

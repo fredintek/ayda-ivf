@@ -1,5 +1,5 @@
 import { Lato } from "next/font/google";
-import React from "react";
+import React, { useEffect } from "react";
 import { ConfigProvider, Form } from "antd";
 import { PlusOutlined } from "@ant-design/icons";
 import FaqCard from "./FaqCard";
@@ -7,6 +7,10 @@ import { motion } from "framer-motion";
 import CustomFormRequiredMark from "../CustomFormRequiredMark";
 import { useTranslations } from "next-intl";
 import toast from "react-hot-toast";
+import { useGetBasePagesQuery } from "@/redux/api/pagesApiSlice";
+import { useCreateSectionMutation } from "@/redux/api/sectionApiSlice";
+import { getErrorMessage } from "@/utils/helpers";
+import { SectionTypeEnum } from "@/constants/enums";
 
 const latoFont = Lato({
   variable: "--font-lato",
@@ -15,34 +19,71 @@ const latoFont = Lato({
 });
 
 type Props = {
-  pageId?: number;
+  pageId: number;
 };
 
 const FaqBuilder = ({ pageId }: Props) => {
   const t = useTranslations();
   const [form] = Form.useForm();
 
-  const handleSubmit = (values: any) => {
-    if (
-      !values.faq ||
-      (Array.isArray(values.faq) && !(values.faq.length > 0))
-    ) {
-      toast.error(t("EMPTY_FORM_MESSAGE"));
-      return;
+  const { refetch: basePageRefetchFn } = useGetBasePagesQuery(undefined);
+  const [
+    createSectionFn,
+    {
+      isLoading: createSectionIsLoading,
+      isSuccess: createSectionIsSuccess,
+      isError: createSectionIsError,
+      error: createSectionError,
+    },
+  ] = useCreateSectionMutation();
+
+  const handleSubmit = async (values: any) => {
+    try {
+      const formData = new FormData();
+
+      if (
+        !values.faq ||
+        (Array.isArray(values.faq) && !(values.faq.length > 0))
+      ) {
+        toast.error(t("EMPTY_FORM_MESSAGE"));
+        return;
+      }
+
+      values.faq.forEach((obj: any, idx: number) => {
+        formData.append(`sections[${idx}][title]`, JSON.stringify(obj.title));
+        formData.append(
+          `sections[${idx}][description]`,
+          JSON.stringify(obj.description)
+        );
+        formData.append(`sections[${idx}][type]`, SectionTypeEnum.FAQ);
+      });
+
+      await createSectionFn({
+        pageId,
+        body: formData,
+      }).unwrap();
+
+      // Log for debugging
+      // for (const [key, value] of formData.entries()) {
+      //   console.log(`${key}:`, value);
+      // }
+      form.resetFields();
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  useEffect(() => {
+    if (createSectionIsSuccess) {
+      toast.success(t("CREATED_SUCCESSFULLY"));
+      basePageRefetchFn();
     }
 
-    const cleanedData = values.faq.map((faq: any) => {
-      const formattedSection: any = {
-        answer: faq.answer,
-        question: faq.question,
-      };
-
-      return formattedSection;
-    });
-
-    console.log("Final Data for DB:", cleanedData);
-    form.resetFields();
-  };
+    if (createSectionIsError) {
+      const error = createSectionError as any;
+      toast.error(getErrorMessage(error));
+    }
+  }, [createSectionIsError, createSectionIsSuccess, createSectionError]);
 
   return (
     <div>
@@ -113,6 +154,9 @@ const FaqBuilder = ({ pageId }: Props) => {
             whileTap={{ scale: 0.9 }}
             className="bg-ayda-pink-dark hover:bg-ayda-blue transition-colors duration-300 ease-in h-[39.6px] text-white py-[7px] px-[11px] rounded-[8px] flex justify-center items-center gap-2 mt-4"
           >
+            {createSectionIsLoading && (
+              <div className="animate-spin border-t-2 border-white border-solid rounded-full w-4 h-4" />
+            )}
             <p className="font-medium">{t("SUBMIT")}</p>
           </motion.button>
         </Form>

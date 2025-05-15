@@ -20,8 +20,6 @@ const EditPages = (props: Props) => {
     }
   }, [params?.slug]);
 
-  // console.log("getPageBySlugData", getPageBySlugData);
-
   return (
     <div className="min-h-full flex flex-col gap-5 md:gap-10">
       <ConfigProvider
@@ -39,7 +37,10 @@ const EditPages = (props: Props) => {
       >
         <EditSinglePage data={getPageBySlugData} />
 
-        <PageSectionDisplay data={getPageBySlugData} />
+        <PageSectionDisplay
+          data={getPageBySlugData}
+          getPageBySlugFn={getPageBySlugFn}
+        />
       </ConfigProvider>
     </div>
   );

@@ -2,12 +2,15 @@
 import { Card, ConfigProvider, Form, Input, Space, Table, Upload } from "antd";
 import React, { useEffect } from "react";
 import { motion } from "framer-motion";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Richtext from "../richtext/Richtext";
 import { DeleteOutlined, UploadOutlined } from "@ant-design/icons";
 import CustomFormRequiredMark from "../CustomFormRequiredMark";
 import { Lato } from "next/font/google";
 import toast from "react-hot-toast";
+import { useGetBasePagesQuery } from "@/redux/api/pagesApiSlice";
+import { useUpdateSectionMutation } from "@/redux/api/sectionApiSlice";
+import { getErrorMessage } from "@/utils/helpers";
 
 const latoFont = Lato({
   variable: "--font-lato",
@@ -16,86 +19,129 @@ const latoFont = Lato({
 });
 
 type Props = {
-  defaultData?: any;
+  defaultData: any;
 };
 
 const SectionBuilderEdit = ({ defaultData }: Props) => {
   const t = useTranslations();
   const [form] = Form.useForm();
+  const locale = useLocale();
 
-  const handleSubmit = (values: any) => {
-    const formattedSection: any = {
-      title: values.title,
-      description: values.description,
-    };
+  const { refetch: basePageRefetchFn } = useGetBasePagesQuery(undefined);
+  const [
+    updateSectionFn,
+    {
+      isLoading: updateSectionIsLoading,
+      isSuccess: updateSectionIsSuccess,
+      isError: updateSectionIsError,
+      error: updateSectionError,
+    },
+  ] = useUpdateSectionMutation();
 
-    const editedImages = values.image.filter((obj: any) => obj.originFileObj);
+  const handleSubmit = async (values: any) => {
+    try {
+      const formData = new FormData();
 
-    // Optional: table
-    if (
-      values.table?.headers?.length &&
-      values.table?.rows?.length &&
-      Array.isArray(values.table.rows)
-    ) {
-      formattedSection.table = {
-        headers: values.table.headers,
-        rows: values.table.rows,
-      };
+      if (values.title) formData.append("title", JSON.stringify(values.title));
+      if (values.description)
+        formData.append("description", JSON.stringify(values.description));
+
+      // Table (optional)
+      if (
+        values.table?.headers?.length &&
+        values.table?.rows?.length &&
+        Array.isArray(values.table.rows)
+      ) {
+        formData.append(
+          "table",
+          JSON.stringify({
+            headers: values.table.headers,
+            rows: values.table.rows,
+          })
+        );
+      }
+
+      // Disclaimer (optional)
+      if (values.disclaimer && Object.values(values.disclaimer).some(Boolean)) {
+        formData.append("disclaimer", JSON.stringify(values.disclaimer));
+      }
+
+      // Images (optional)
+      const editedImages =
+        values.image &&
+        values.image.length > 0 &&
+        values.image.filter((obj: any) => obj.originFileObj);
+
+      if (editedImages && editedImages.length > 0) {
+        editedImages.forEach((fileObj: any, index: number) => {
+          formData.append("image", fileObj.originFileObj);
+        });
+      }
+
+      // Log for debugging
+      // for (const [key, value] of formData.entries()) {
+      //   console.log(`${key}:`, value);
+      // }
+      await updateSectionFn({
+        sectionId: defaultData?.id as number,
+        body: formData,
+      }).unwrap();
+    } catch (error) {
+      console.error(error);
     }
-
-    // Optional: disclaimer
-    if (values.disclaimer && Object.values(values.disclaimer).some(Boolean)) {
-      formattedSection.disclaimer = values.disclaimer;
-    }
-
-    // Optional: image
-    if (
-      editedImages &&
-      Array.isArray(editedImages) &&
-      editedImages.length > 0
-    ) {
-      formattedSection.image = editedImages;
-    }
-    console.log("Final Data for DB:", formattedSection);
   };
 
   useEffect(() => {
-    if (form) {
+    if (defaultData?.title && defaultData?.description) {
       form.setFieldsValue({
         title: {
-          en: "fvd",
+          [locale]: defaultData?.title[locale],
         },
         description: {
-          en: "<p>fdg</p>",
+          [locale]: defaultData?.description[locale],
         },
-        disclaimer: {
-          en: "<p>fdg</p>",
-        },
-        table: {
-          headers: ["name", "age"],
-          rows: [
-            {
-              name: "Alfred",
-              age: "20",
-            },
-          ],
-        },
-        /**
-         * Image comes as an array of string
-         * but should be displayed like this
-         * on the frontend
-         */
-        image: [
-          {
-            uid: "-1",
-            name: "image.jpg",
-            status: "done",
-            url: "https://placehold.co/600x400",
-          },
-        ],
       });
     }
-  }, [form]);
+
+    if (defaultData?.disclaimer) {
+      form.setFieldsValue({
+        disclaimer: {
+          [locale]: defaultData?.disclaimer[locale],
+        },
+      });
+    }
+
+    if (defaultData?.image && defaultData?.image?.length > 0) {
+      form.setFieldsValue({
+        image: defaultData?.image?.map((img: string) => {
+          return {
+            uid: `${img}-${defaultData?.id}`,
+            name: `${img}-${defaultData?.id}`,
+            status: "done",
+            url: `${process.env.NEXT_PUBLIC_API_UPLOADS}${img}`,
+          };
+        }),
+      });
+    }
+
+    if (defaultData?.table && Object.keys(defaultData?.table).length > 0) {
+      form.setFieldsValue({
+        table: defaultData?.table,
+      });
+    }
+  }, [form, defaultData]);
+
+  useEffect(() => {
+    if (updateSectionIsSuccess) {
+      toast.success(t("UPDATED_SUCCESSFULLY"));
+      basePageRefetchFn();
+    }
+
+    if (updateSectionIsError) {
+      const error = updateSectionError as any;
+      toast.error(getErrorMessage(error));
+    }
+  }, [updateSectionIsError, updateSectionIsSuccess, updateSectionError]);
 
   return (
     <ConfigProvider
@@ -131,12 +177,12 @@ const SectionBuilderEdit = ({ defaultData }: Props) => {
         <Card
           title={t("EDIT_SECTION")}
           style={{ marginBottom: 24 }}
-          className="w-full max-w-[1024px]"
+          className="w-full"
         >
           <Space direction="vertical" style={{ width: "100%" }}>
             {/* title */}
             <Form.Item
-              name={["title", "en"]}
+              name={["title", locale]}
               label={t("TITLE")}
               rules={[
                 {
@@ -153,7 +199,7 @@ const SectionBuilderEdit = ({ defaultData }: Props) => {
 
             {/* description */}
             <Form.Item
-              name={["description", "en"]}
+              name={["description", locale]}
               label={t("DESCRIPTION")}
               rules={[
                 {
@@ -176,7 +222,7 @@ const SectionBuilderEdit = ({ defaultData }: Props) => {
 
             {/* disclaimer */}
             <Form.Item
-              name={["disclaimer", "en"]}
+              name={["disclaimer", locale]}
               label={`${t("DISCLAIMER")}`}
               valuePropName="value"
               getValueFromEvent={(value) => value}
@@ -197,7 +243,12 @@ const SectionBuilderEdit = ({ defaultData }: Props) => {
             valuePropName="fileList"
             getValueFromEvent={(e) => (Array.isArray(e) ? e : e.fileList)}
           >
-            <Upload name="image" listType="picture" beforeUpload={() => false}>
+            <Upload
+              name="image"
+              listType="picture"
+              beforeUpload={() => false}
+              multiple
+            >
               <motion.button
                 type="button"
                 whileTap={{ scale: 0.9 }}
@@ -364,6 +415,9 @@ const SectionBuilderEdit = ({ defaultData }: Props) => {
           whileTap={{ scale: 0.9 }}
           className="bg-ayda-pink-dark hover:bg-ayda-blue transition-colors duration-300 ease-in h-[39.6px] text-white py-[7px] px-[11px] rounded-[8px] flex justify-center items-center gap-2 mt-4"
         >
+          {updateSectionIsLoading && (
+            <div className="animate-spin border-t-2 border-white border-solid rounded-full w-4 h-4" />
+          )}
           <p className="font-medium">{t("SAVE_CHANGES")}</p>
         </motion.button>
       </Form>

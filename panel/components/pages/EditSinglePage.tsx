@@ -89,7 +89,7 @@ const EditSinglePage = ({ data }: Props) => {
         requiredMark={(label, info) => (
           <CustomFormRequiredMark label={label} info={info} />
         )}
-        className="max-w-[900px] flex flex-col"
+        className="flex flex-col"
       >
         <Form.Item
           name={["title", locale]}
