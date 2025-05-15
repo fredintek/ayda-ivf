@@ -6,7 +6,7 @@ import {
   RequestTimeoutException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Page, PageTypeEnum, TranslatableText } from '../page.entity';
+import { Page, PageTypeEnum } from '../page.entity';
 import { DataSource, IsNull, Not, Repository } from 'typeorm';
 import { Section } from 'src/section/section.entity';
 import { Treatment } from 'src/treatment/treatment.entity';
@@ -223,6 +223,22 @@ export class PageService {
         slug,
       },
       relations: ['treatment', 'sections', 'parentPage', 'subPages'],
+    });
+
+    if (!targetPage) {
+      throw new NotFoundException('page does not exists');
+    }
+
+    return targetPage;
+  }
+
+  // get single page
+  public async getPageByType(type: PageTypeEnum) {
+    const targetPage = this.pageRepo.findOne({
+      where: {
+        type,
+      },
+      relations: ['treatment', 'sections', 'parentPage', 'subPages', 'home'],
     });
 
     if (!targetPage) {

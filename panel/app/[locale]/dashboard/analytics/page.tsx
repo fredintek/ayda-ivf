@@ -1,5 +1,9 @@
 "use client";
 import { Link } from "@/i18n/navigation";
+import {
+  useGetAllPagesQuery,
+  useGetAllSubPagesQuery,
+} from "@/redux/api/pagesApiSlice";
 import { useGetAllUsersMutation } from "@/redux/api/userApiSlice";
 import { useTranslations } from "next-intl";
 import React, { useEffect } from "react";
@@ -9,6 +13,14 @@ type Props = {};
 const page = (props: Props) => {
   const t = useTranslations();
   const [getAllUsersFn, { data: getAllUsersData }] = useGetAllUsersMutation();
+
+  const { data: getAllPagesData } = useGetAllPagesQuery(undefined, {
+    refetchOnMountOrArgChange: true,
+  });
+
+  const { data: getAllSubPagesData } = useGetAllSubPagesQuery(undefined, {
+    refetchOnMountOrArgChange: true,
+  });
 
   useEffect(() => {
     getAllUsersFn({ paginate: false });
@@ -49,7 +61,9 @@ const page = (props: Props) => {
               </h3>
             </div>
             <div className="flex flex-col h-full justify-center items-center gap-2">
-              <p className="text-3xl font-bold text-ayda-pink-dark">67</p>
+              <p className="text-3xl font-bold text-ayda-pink-dark">
+                {getAllPagesData?.data?.length}
+              </p>
               <p className="text-sm text-gray-500 capitalize">
                 {t("PUBLISHED_PAGES")}
               </p>
@@ -64,7 +78,9 @@ const page = (props: Props) => {
               </h3>
             </div>
             <div className="flex flex-col h-full justify-center items-center gap-2">
-              <p className="text-3xl font-bold text-ayda-pink-dark">125</p>
+              <p className="text-3xl font-bold text-ayda-pink-dark">
+                {getAllSubPagesData?.data?.length}
+              </p>
               <p className="text-sm text-gray-500 capitalize">
                 {t("LINKED_TO_MAIN_PAGES")}
               </p>

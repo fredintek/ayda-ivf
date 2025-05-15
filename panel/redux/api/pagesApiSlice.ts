@@ -17,10 +17,17 @@ export const pagesApiSlice = apiSlice.injectEndpoints({
       }),
     }),
 
-    // get all pages
+    // get page by slug
     getPageBySlug: builder.query({
       query: (slug: string) => ({
         url: `page/slug/${slug}`,
+      }),
+    }),
+
+    // get all sub pages
+    getAllSubPages: builder.query({
+      query: () => ({
+        url: `page/sub`,
       }),
     }),
 
@@ -59,4 +66,5 @@ export const {
   useAddPageMutation,
   useDeletePageMutation,
   useUpdatePageMutation,
+  useGetAllSubPagesQuery,
 } = pagesApiSlice;

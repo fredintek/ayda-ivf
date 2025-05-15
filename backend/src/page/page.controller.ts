@@ -15,6 +15,7 @@ import { CreatePageDto } from './dtos/createPage.dto';
 import { Auth } from 'src/auth/decorators/auth-decorator';
 import { AuthType } from 'src/auth/enums/auth-type.enum';
 import { UpdatePageDto } from './dtos/updatePage.dto';
+import { PageTypeEnum } from './page.entity';
 
 @Controller('page')
 export class PageController {
@@ -68,6 +69,12 @@ export class PageController {
   @Auth(AuthType.None)
   getPageBySlug(@Param('slug') slug: string) {
     return this.pageService.getPageBySlug(slug);
+  }
+
+  @Get('type/:type')
+  @Auth(AuthType.None)
+  getPageByType(@Param('type') type: PageTypeEnum) {
+    return this.pageService.getPageByType(type);
   }
 
   @Delete(':pageId')

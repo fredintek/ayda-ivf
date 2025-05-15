@@ -1,18 +1,23 @@
 "use client";
-import { DeleteOutlined } from "@ant-design/icons";
-import { ConfigProvider, Popconfirm } from "antd";
-import React from "react";
-import { motion } from "framer-motion";
-import { useTranslations } from "next-intl";
+import { ConfigProvider } from "antd";
+import React, { useEffect } from "react";
 import Hero from "@/sections/home/Hero";
 import Welcome from "@/sections/welcome/Welcome";
 import Info from "@/sections/info/Info";
 import Location from "@/sections/location/Location";
+import { useLazyGetPageByTypeQuery } from "@/redux/api/homeApiSlice";
+import { PageTypeEnum } from "@/constants/enums";
 
 type Props = {};
 
 const home = (props: Props) => {
-  const t = useTranslations();
+  const [getPageByTypeFn, { data: getPageByTypeData }] =
+    useLazyGetPageByTypeQuery();
+
+  useEffect(() => {
+    getPageByTypeFn(PageTypeEnum.HOME);
+  }, []);
+
   return (
     <div className="min-h-full flex flex-col gap-5 md:gap-10">
       <ConfigProvider
@@ -29,7 +34,7 @@ const home = (props: Props) => {
         }}
       >
         {/* hero section */}
-        <Hero />
+        <Hero defaultData={getPageByTypeData?.home} />
 
         {/* welcome section */}
         <Welcome />
