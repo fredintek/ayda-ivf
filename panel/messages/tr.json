@@ -106,5 +106,6 @@
   "UPDATED_SUCCESSFULLY": "Başarıyla Güncellendi",
   "CREATED_SUCCESSFULLY": "Başarıyla Oluşturuldu",
   "DELETED_SUCCESSFULLY": "Başarıyla Silindi",
-  "ROLE_RESTRICTION_MESSAGE": "Bu eylemi gerçekleştiremezsiniz"
+  "ROLE_RESTRICTION_MESSAGE": "Bu eylemi gerçekleştiremezsiniz",
+  "DASHBOARD": "Panel"
 }

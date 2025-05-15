@@ -83,10 +83,7 @@ const SectionBuilder = ({ pageId }: Props) => {
         // Images (optional)
         if (obj.image && obj.image.length && Array.isArray(obj.image)) {
           obj.image?.forEach((img: any, imgIdx: number) => {
-            formData.append(
-              `sections[${idx}][image][${imgIdx}]`,
-              img.originFileObj
-            );
+            formData.append(`sections[${idx}][image]`, img.originFileObj);
           });
         }
       });

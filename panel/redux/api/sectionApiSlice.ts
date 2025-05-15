@@ -27,6 +27,21 @@ export const sectionApiSlice = apiSlice.injectEndpoints({
       }),
     }),
 
+    // Delete File From Section
+    deleteFileFromSection: builder.mutation({
+      query: ({
+        sectionId,
+        files,
+      }: {
+        sectionId: number;
+        files: string | string[];
+      }) => ({
+        url: `section/files/${sectionId}`,
+        method: "PATCH",
+        body: { files },
+      }),
+    }),
+
     // Create Section
     createSection: builder.mutation({
       query: ({ pageId, body }: { pageId: number; body: any }) => ({
@@ -43,4 +58,5 @@ export const {
   useUpdateSectionMutation,
   useCreateSectionMutation,
   useDeleteMutation,
+  useDeleteFileFromSectionMutation,
 } = sectionApiSlice;

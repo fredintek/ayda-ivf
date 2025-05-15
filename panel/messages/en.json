@@ -106,5 +106,6 @@
   "UPDATED_SUCCESSFULLY": "Updated Successfully",
   "CREATED_SUCCESSFULLY": "Created Successfully",
   "DELETED_SUCCESSFULLY": "Deleted Successfully",
-  "ROLE_RESTRICTION_MESSAGE": "You cannot perform this action"
+  "ROLE_RESTRICTION_MESSAGE": "You cannot perform this action",
+  "DASHBOARD": "Dashboard"
 }

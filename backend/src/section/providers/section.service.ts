@@ -189,6 +189,38 @@ export class SectionService {
     };
   }
 
+  public async removeFileFromSection(
+    sectionId: number,
+    file: string | string[],
+  ) {
+    const targetSection = await this.sectionRepo.findOne({
+      where: {
+        id: sectionId,
+      },
+      relations: ['page'],
+    });
+    if (!targetSection) throw new NotFoundException('Target section not found');
+
+    const targetFiles = Array.isArray(file) ? file : [file];
+    const originalFiles = targetSection.image ?? [];
+
+    // Remove the files from the image array
+    const updatedFiles = originalFiles.filter(
+      (img: string) => !targetFiles.includes(img),
+    );
+
+    // Update the DB
+    targetSection.image = updatedFiles;
+    await this.sectionRepo.save(targetSection);
+
+    // Delete files from the storage system
+    await deleteFileFromSystem(targetFiles);
+
+    return {
+      message: 'File deleted successfully',
+    };
+  }
+
   // get section by ID
   public async getSectionById(sectionId: number) {
     const targetSection = await this.sectionRepo.findOne({

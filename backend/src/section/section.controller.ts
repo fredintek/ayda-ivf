@@ -42,6 +42,15 @@ export class SectionController {
     return this.sectionService.getSectionById(sectionId);
   }
 
+  @Patch('files/:sectionId')
+  @Roles(RoleType.Admin, RoleType.Editor)
+  removeFileFromSection(
+    @Param('sectionId', ParseIntPipe) sectionId: number,
+    @Body() body: { files: string | string[] },
+  ) {
+    return this.sectionService.removeFileFromSection(sectionId, body.files);
+  }
+
   @Post('page/:pageId')
   @UseInterceptors(AnyFilesInterceptor())
   @Roles(RoleType.Admin)

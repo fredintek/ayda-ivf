@@ -1,5 +1,14 @@
 "use client";
-import { Card, ConfigProvider, Form, Input, Space, Table, Upload } from "antd";
+import {
+  Card,
+  ConfigProvider,
+  Form,
+  Input,
+  Space,
+  Table,
+  Upload,
+  UploadFile,
+} from "antd";
 import React, { useEffect } from "react";
 import { motion } from "framer-motion";
 import { useLocale, useTranslations } from "next-intl";
@@ -9,7 +18,10 @@ import CustomFormRequiredMark from "../CustomFormRequiredMark";
 import { Lato } from "next/font/google";
 import toast from "react-hot-toast";
 import { useGetBasePagesQuery } from "@/redux/api/pagesApiSlice";
-import { useUpdateSectionMutation } from "@/redux/api/sectionApiSlice";
+import {
+  useDeleteFileFromSectionMutation,
+  useUpdateSectionMutation,
+} from "@/redux/api/sectionApiSlice";
 import { getErrorMessage } from "@/utils/helpers";
 
 const latoFont = Lato({
@@ -37,6 +49,15 @@ const SectionBuilderEdit = ({ defaultData }: Props) => {
       error: updateSectionError,
     },
   ] = useUpdateSectionMutation();
+
+  const [
+    deleteFileFromSectionFn,
+    {
+      isSuccess: deleteFileFromSectionIsSuccess,
+      isError: deleteFileFromSectionIsError,
+      error: deleteFileFromSectionError,
+    },
+  ] = useDeleteFileFromSectionMutation();
 
   const handleSubmit = async (values: any) => {
     try {
@@ -74,7 +95,7 @@ const SectionBuilderEdit = ({ defaultData }: Props) => {
 
       if (editedImages && editedImages.length > 0) {
         editedImages.forEach((fileObj: any, index: number) => {
-          formData.append("image", fileObj.originFileObj);
+          formData.append("images", fileObj.originFileObj);
         });
       }
 
@@ -115,7 +136,7 @@ const SectionBuilderEdit = ({ defaultData }: Props) => {
       form.setFieldsValue({
         image: defaultData?.image?.map((img: string) => {
           return {
-            uid: `${img}-${defaultData?.id}`,
+            uid: `${img}`,
             name: `${img}-${defaultData?.id}`,
             status: "done",
             url: `${process.env.NEXT_PUBLIC_API_UPLOADS}${img}`,
@@ -142,6 +163,22 @@ const SectionBuilderEdit = ({ defaultData }: Props) => {
       toast.error(getErrorMessage(error));
     }
   }, [updateSectionIsError, updateSectionIsSuccess, updateSectionError]);
+
+  useEffect(() => {
+    if (deleteFileFromSectionIsSuccess) {
+      toast.success(t("DELETED_SUCCESSFULLY"));
+      basePageRefetchFn();
+    }
+
+    if (deleteFileFromSectionIsError) {
+      const error = deleteFileFromSectionError as any;
+      toast.error(getErrorMessage(error));
+    }
+  }, [
+    deleteFileFromSectionIsError,
+    deleteFileFromSectionIsSuccess,
+    deleteFileFromSectionError,
+  ]);
 
   return (
     <ConfigProvider
@@ -248,6 +285,12 @@ const SectionBuilderEdit = ({ defaultData }: Props) => {
               listType="picture"
               beforeUpload={() => false}
               multiple
+              onRemove={(file: UploadFile<any>) => {
+                deleteFileFromSectionFn({
+                  sectionId: defaultData?.id,
+                  files: file.uid,
+                });
+              }}
             >
               <motion.button
                 type="button"
