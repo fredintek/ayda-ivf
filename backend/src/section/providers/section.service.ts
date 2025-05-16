@@ -1,6 +1,8 @@
 import {
+  BadRequestException,
   HttpException,
   Injectable,
+  InternalServerErrorException,
   NotFoundException,
   RequestTimeoutException,
 } from '@nestjs/common';
@@ -73,12 +75,27 @@ export class SectionService {
           title: normalizeTranslatableText(sectionDto.title),
           description: normalizeTranslatableText(sectionDto.description),
           disclaimer: normalizeTranslatableText(sectionDto.disclaimer),
-          table: sectionDto.table,
+          table: {
+            headers: sectionDto.table?.headers.map((header) =>
+              normalizeTranslatableText(header),
+            ),
+            rows: sectionDto.table?.rows.map((row) => {
+              const normalizedRow = {};
+              for (const [key, value] of Object.entries(row)) {
+                normalizedRow[key.trim()] = normalizeTranslatableText(value);
+              }
+              return normalizedRow;
+            }),
+          },
         });
         // handle images if provided
         if ('files' in sectionDto && sectionDto.files?.length) {
-          const filenames = await uploadFileToSystem(sectionDto.files);
-          section.image = filenames;
+          try {
+            const filenames = await uploadFileToSystem(sectionDto.files);
+            section.image = filenames;
+          } catch (uploadError) {
+            throw new InternalServerErrorException('Image upload failed');
+          }
         }
 
         sectionsToSave.push(section);

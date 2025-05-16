@@ -24,7 +24,7 @@ export const normalizeTranslatableText = (
   const normalized: TranslatableText = {};
 
   for (const lang of SUPPORTED_LANGUAGES) {
-    normalized[lang] = text[lang] ?? fallbackValue;
+    normalized[lang] = text[lang]?.trim() ?? fallbackValue.trim();
   }
 
   return normalized;
@@ -40,7 +40,7 @@ export const mergeTranslatableText = (
 
   for (const lang of SUPPORTED_LANGUAGES) {
     if (update[lang] !== undefined && update[lang] !== null) {
-      result[lang] = update[lang];
+      result[lang] = update[lang].trim();
     }
   }
 
