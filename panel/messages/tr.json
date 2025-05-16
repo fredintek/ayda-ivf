@@ -107,5 +107,6 @@
   "CREATED_SUCCESSFULLY": "Başarıyla Oluşturuldu",
   "DELETED_SUCCESSFULLY": "Başarıyla Silindi",
   "ROLE_RESTRICTION_MESSAGE": "Bu eylemi gerçekleştiremezsiniz",
-  "DASHBOARD": "Panel"
+  "DASHBOARD": "Panel",
+  "SUBTITLE": "Alt Başlık"
 }

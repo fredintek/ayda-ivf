@@ -20,6 +20,7 @@ import { CreateInfoSectionDto } from './dtos/createInfoSection.dto';
 import { UpdateInfoSectionDto } from './dtos/updateInfoSection.dto';
 import { CreateLocationSectionDto } from './dtos/createLocationSection.dto';
 import { UpdateLocationSectionDto } from './dtos/updateLocationSection.dto';
+import { UpdateHomeTreatmentDto } from './dtos/updateHomeTreatment.dto';
 
 @Controller('home')
 export class HomeController {
@@ -92,6 +93,14 @@ export class HomeController {
     return this.homeService.updateInfoDetails(updateInfoSectionDto);
   }
 
+  @Patch('home-treatment')
+  @Roles(RoleType.Admin, RoleType.Editor)
+  updateHomeTreatmentDetails(
+    @Body() updateHomeTreatmentDto: UpdateHomeTreatmentDto,
+  ) {
+    return this.homeService.updateHomeTreatmentDetails(updateHomeTreatmentDto);
+  }
+
   @Post('location')
   @Roles(RoleType.Admin)
   createLocationDetails(
@@ -106,5 +115,11 @@ export class HomeController {
     @Body() updateLocationSectionDto: UpdateLocationSectionDto,
   ) {
     return this.homeService.updateLocationDetails(updateLocationSectionDto);
+  }
+
+  @Patch('remove/hero-files')
+  @Roles(RoleType.Admin, RoleType.Editor)
+  removeFileFromHero(@Body() body: { files: string | string[] }) {
+    return this.homeService.removeFileFromHero(body.files);
   }
 }

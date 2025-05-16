@@ -72,4 +72,26 @@ export class Home {
 
   @Column({ type: 'varchar', nullable: true })
   youtube: string;
+
+  // ===== Home Treatment Section =====
+  @Column({
+    type: 'simple-json',
+    transformer: SafeJsonTransformer,
+    nullable: true,
+  })
+  treatmentSubTitle: TranslatableText;
+
+  @Column({
+    type: 'simple-json',
+    transformer: SafeJsonTransformer,
+    nullable: true,
+  })
+  treatmentTitle: TranslatableText;
+
+  @Column({
+    type: 'simple-json',
+    transformer: SafeJsonTransformer,
+    nullable: true,
+  })
+  treatmentDescription: TranslatableText;
 }

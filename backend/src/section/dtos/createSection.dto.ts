@@ -19,14 +19,14 @@ import {
 import { Transform, Type } from 'class-transformer';
 
 class TableRowDto {
-  [key: string]: any;
+  [key: string]: TranslatableText;
 }
 
 export class TableDto {
   @IsArray()
   @IsString({ each: true })
   @Transform(transformJsonStringToObject)
-  headers: string[];
+  headers: TranslatableText[];
 
   @IsArray()
   @Transform(transformRows)

@@ -2,20 +2,99 @@
 import CustomFormRequiredMark from "@/components/CustomFormRequiredMark";
 import { DeleteOutlined, UploadOutlined } from "@ant-design/icons";
 import { Form, Input, Popconfirm, Upload } from "antd";
-import { useTranslations } from "next-intl";
-import React from "react";
+import { useLocale, useTranslations } from "next-intl";
+import React, { useEffect } from "react";
 import { motion } from "framer-motion";
 import Richtext from "@/components/richtext/Richtext";
+import Image from "next/image";
+import { useUpdateWelcomeMutation } from "@/redux/api/homeApiSlice";
+import toast from "react-hot-toast";
+import { PageTypeEnum } from "@/constants/enums";
+import { getErrorMessage } from "@/utils/helpers";
 
-type Props = {};
+type Props = {
+  defaultData: any;
+  getPageByTypeFn: any;
+};
 
-const Welcome = (props: Props) => {
+const Welcome = ({ defaultData, getPageByTypeFn }: Props) => {
   const t = useTranslations();
   const [form] = Form.useForm();
+  const locale = useLocale();
 
-  const handleSubmit = (values: any) => {
-    console.log("cleaned values", values);
+  const [
+    updateWelcomeFn,
+    {
+      isLoading: updateWelcomeIsLoading,
+      isSuccess: updateWelcomeIsSuccess,
+      isError: updateWelcomeIsError,
+      error: updateWelcomeError,
+    },
+  ] = useUpdateWelcomeMutation();
+
+  const handleSubmit = async (values: any) => {
+    try {
+      const formData = new FormData();
+
+      formData.append("welcomeFullName", values.welcomeFullName);
+      formData.append(
+        "welcomeOccupation",
+        JSON.stringify(values.welcomeOccupation)
+      );
+      formData.append(
+        "welcomeDescription",
+        JSON.stringify(values.welcomeDescription)
+      );
+
+      // Images (optional)
+      const editedImages =
+        values.image &&
+        values.image.length > 0 &&
+        values.image.filter((obj: any) => obj.originFileObj);
+
+      if (editedImages && editedImages.length > 0) {
+        editedImages.forEach((fileObj: any, index: number) => {
+          formData.append("welcomeImage", fileObj.originFileObj);
+        });
+      }
+
+      // Log for debugging
+      // for (const [key, value] of formData.entries()) {
+      //   console.log(`${key}:`, value);
+      // }
+      await updateWelcomeFn(formData).unwrap();
+    } catch (error) {
+      console.error(error);
+    }
   };
+
+  useEffect(() => {
+    if (updateWelcomeIsSuccess) {
+      toast.success(t("UPDATED_SUCCESSFULLY"));
+      getPageByTypeFn(PageTypeEnum.HOME);
+      form.resetFields(["image"]);
+    }
+
+    if (updateWelcomeIsError) {
+      const error = updateWelcomeError as any;
+      toast.error(getErrorMessage(error));
+    }
+  }, [updateWelcomeIsError, updateWelcomeIsSuccess, updateWelcomeError]);
+
+  useEffect(() => {
+    if (defaultData) {
+      form.setFieldsValue({
+        welcomeFullName: defaultData?.welcomeFullName,
+        welcomeOccupation: {
+          [locale]: defaultData?.welcomeOccupation[locale],
+        },
+        welcomeDescription: {
+          [locale]: defaultData?.welcomeDescription[locale],
+        },
+      });
+    }
+  }, [form, defaultData]);
+
   return (
     <section className="h-full bg-white rounded-lg p-4 overflow-y-auto">
       <p className="mb-3 font-bold capitalize text-lg md:text-xl">
@@ -34,7 +113,7 @@ const Welcome = (props: Props) => {
         >
           {/* name */}
           <Form.Item
-            name="name"
+            name="welcomeFullName"
             label={t("FULLNAME")}
             rules={[
               {
@@ -51,7 +130,7 @@ const Welcome = (props: Props) => {
 
           {/* occupation */}
           <Form.Item
-            name="position"
+            name={["welcomeOccupation", locale]}
             label={t("OCCUPATION")}
             rules={[
               {
@@ -68,7 +147,7 @@ const Welcome = (props: Props) => {
 
           {/* welcome text */}
           <Form.Item
-            name="text"
+            name={["welcomeDescription", locale]}
             label={t("DESCRIPTION")}
             rules={[
               {
@@ -93,7 +172,15 @@ const Welcome = (props: Props) => {
           <div>
             {/* uploaded image */}
             <div className="relative h-[150px] lg:h-[200px] aspect-square shadow-card-1 bg-gray-300 mb-2">
-              <Popconfirm
+              <Image
+                src={`${process.env.NEXT_PUBLIC_API_UPLOADS}${defaultData?.welcomeImages[0]}`}
+                alt="hero-image"
+                fill
+                priority
+                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                className="w-full h-full object-fill"
+              />
+              {/* <Popconfirm
                 title={t("ARE_YOU_SURE")}
                 onConfirm={() => console.log("hello")}
               >
@@ -103,21 +190,13 @@ const Welcome = (props: Props) => {
                 >
                   <DeleteOutlined />
                 </motion.div>
-              </Popconfirm>
+              </Popconfirm> */}
             </div>
             <Form.Item
               name="image"
               label={t("IMAGE")}
               valuePropName="fileList"
               getValueFromEvent={(e) => (Array.isArray(e) ? e : e?.fileList)}
-              rules={[
-                {
-                  required: true,
-                  message: t("FIELD_IS_REQUIRED", {
-                    name: t("IMAGE"),
-                  }),
-                },
-              ]}
             >
               <Upload listType="picture" beforeUpload={() => false} multiple>
                 <motion.button
@@ -138,6 +217,9 @@ const Welcome = (props: Props) => {
             whileTap={{ scale: 0.9 }}
             className="bg-ayda-pink-dark hover:bg-ayda-blue transition-colors duration-300 ease-in h-[39.6px] text-white py-[7px] px-[11px] rounded-[8px] flex justify-center items-center gap-2 mt-4 w-full"
           >
+            {updateWelcomeIsLoading && (
+              <div className="animate-spin border-t-2 border-white border-solid rounded-full w-4 h-4" />
+            )}
             <p className="font-medium">{t("SAVE_CHANGES")}</p>
           </motion.button>
         </Form>

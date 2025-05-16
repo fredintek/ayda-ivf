@@ -128,7 +128,7 @@ export class SectionService {
         throw new NotFoundException('Target section not found');
 
       // Normalize the translatable fields
-      const { title, description, disclaimer, table, type } = updateSectionDto;
+      const { title, description, disclaimer, table } = updateSectionDto;
 
       // Apply updates to the target section
       targetSection.title =

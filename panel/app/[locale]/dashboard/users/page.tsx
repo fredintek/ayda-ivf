@@ -319,6 +319,9 @@ const page = (props: Props) => {
                 key: user.id || user._id,
               })) || []
             }
+            loading={
+              deleteUserIsLoading || createUserIsLoading || updateUserIsLoading
+            }
             pagination={{
               current: getAllUsersData?.meta?.page || 1,
               pageSize: getAllUsersData?.meta?.limit || 15,

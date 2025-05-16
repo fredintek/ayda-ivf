@@ -317,7 +317,7 @@ const SectionBuilderEdit = ({ defaultData }: Props) => {
                         <div key={key} className="flex items-center gap-x-1">
                           <Form.Item
                             {...restField}
-                            name={[fieldName]}
+                            name={[fieldName, locale]}
                             rules={[
                               {
                                 required: true,
@@ -367,28 +367,32 @@ const SectionBuilderEdit = ({ defaultData }: Props) => {
                             <div className="flex items-center gap-2">
                               <div className="flex flex-wrap gap-x-2 items-center">
                                 {headers.map(
-                                  (header: string, colIndex: number) => (
-                                    <Form.Item
-                                      key={colIndex}
-                                      name={[rowIndex, header]}
-                                      label={header ?? t("NO_HEADER_TEXT")}
-                                      rules={[
-                                        {
-                                          required: true,
-                                          message: t("FIELD_IS_REQUIRED", {
-                                            name: header,
-                                          }),
-                                        },
-                                      ]}
-                                    >
-                                      <Input
-                                        placeholder={t("ENTER_VALUE", {
-                                          name: header,
-                                        })}
-                                        size="large"
-                                      />
-                                    </Form.Item>
-                                  )
+                                  (header: any, colIndex: number) => {
+                                    const headerLabel =
+                                      header?.[locale] ?? t("NO_HEADER_TEXT");
+                                    return (
+                                      <Form.Item
+                                        key={colIndex}
+                                        name={[rowIndex, headerLabel, locale]}
+                                        label={headerLabel}
+                                        rules={[
+                                          {
+                                            required: true,
+                                            message: t("FIELD_IS_REQUIRED", {
+                                              name: headerLabel,
+                                            }),
+                                          },
+                                        ]}
+                                      >
+                                        <Input
+                                          placeholder={t("ENTER_VALUE", {
+                                            name: headerLabel,
+                                          })}
+                                          size="large"
+                                        />
+                                      </Form.Item>
+                                    );
+                                  }
                                 )}
                               </div>
                               <DeleteOutlined
@@ -422,11 +426,25 @@ const SectionBuilderEdit = ({ defaultData }: Props) => {
                   const headers = head?.headers || [];
                   const rows = row?.rows || [];
 
-                  const columns = headers.map((header: string) => ({
-                    title: header,
-                    dataIndex: header,
-                    key: header,
-                  }));
+                  const columns = headers.map((header: any) => {
+                    const titleKey = header?.[locale] ?? "";
+
+                    return {
+                      title: titleKey,
+                      dataIndex: titleKey,
+                      key: titleKey,
+                      render: (text: any) => {
+                        if (
+                          text &&
+                          typeof text === "object" &&
+                          locale in text
+                        ) {
+                          return text[locale];
+                        }
+                        return typeof text === "string" ? text : "";
+                      },
+                    };
+                  });
 
                   return rows.length && headers.length ? (
                     <>

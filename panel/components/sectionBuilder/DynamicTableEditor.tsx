@@ -2,7 +2,7 @@
 import React from "react";
 import { Form, Input, Table } from "antd";
 import { DeleteOutlined } from "@ant-design/icons";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { motion } from "framer-motion";
 
 const DynamicTableEditor = ({
@@ -13,6 +13,7 @@ const DynamicTableEditor = ({
   form: any;
 }) => {
   const t = useTranslations();
+  const locale = useLocale();
 
   return (
     <div className="">
@@ -28,7 +29,7 @@ const DynamicTableEditor = ({
                   <div key={key} className="flex items-center gap-x-1">
                     <Form.Item
                       {...restField}
-                      name={fieldName}
+                      name={[fieldName, locale]}
                       rules={[
                         {
                           required: true,
@@ -75,28 +76,32 @@ const DynamicTableEditor = ({
                     return (
                       <div className="flex items-center gap-2">
                         <div className="flex flex-wrap gap-x-2 items-center">
-                          {headers.map((header: string, colIndex: number) => (
-                            <Form.Item
-                              key={colIndex}
-                              name={[rowIndex, header]}
-                              label={header ?? t("NO_HEADER_TEXT")}
-                              rules={[
-                                {
-                                  required: true,
-                                  message: t("FIELD_IS_REQUIRED", {
-                                    name: header,
-                                  }),
-                                },
-                              ]}
-                            >
-                              <Input
-                                placeholder={t("ENTER_VALUE", {
-                                  name: header,
-                                })}
-                                size="large"
-                              />
-                            </Form.Item>
-                          ))}
+                          {headers.map((header: any, colIndex: number) => {
+                            const headerLabel =
+                              header?.[locale] ?? t("NO_HEADER_TEXT");
+                            return (
+                              <Form.Item
+                                key={colIndex}
+                                name={[rowIndex, headerLabel, locale]}
+                                label={headerLabel}
+                                rules={[
+                                  {
+                                    required: true,
+                                    message: t("FIELD_IS_REQUIRED", {
+                                      name: headerLabel,
+                                    }),
+                                  },
+                                ]}
+                              >
+                                <Input
+                                  placeholder={t("ENTER_VALUE", {
+                                    name: headerLabel,
+                                  })}
+                                  size="large"
+                                />
+                              </Form.Item>
+                            );
+                          })}
                         </div>
                         <DeleteOutlined onClick={() => remove(rowIndex)} />
                       </div>
@@ -127,11 +132,21 @@ const DynamicTableEditor = ({
             const headers = head[name[1]]?.headers || [];
             const rows = row[name[1]]?.rows || [];
 
-            const columns = headers.map((header: string) => ({
-              title: header,
-              dataIndex: header,
-              key: header,
-            }));
+            const columns = headers.map((header: any) => {
+              const titleKey = header?.[locale] ?? "";
+
+              return {
+                title: titleKey,
+                dataIndex: titleKey,
+                key: titleKey,
+                render: (text: any) => {
+                  if (text && typeof text === "object" && locale in text) {
+                    return text[locale];
+                  }
+                  return typeof text === "string" ? text : "";
+                },
+              };
+            });
 
             return rows.length && headers.length ? (
               <>

@@ -113,7 +113,9 @@ const PageSectionDisplay = ({ data, getPageBySlugFn }: Props) => {
       <Table
         columns={column}
         dataSource={tableData || []}
-        pagination={false}
+        pagination={{
+          defaultPageSize: 10,
+        }}
         loading={deleteSectionIsLoading}
       />
     </section>

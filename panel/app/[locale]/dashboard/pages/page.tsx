@@ -1,6 +1,6 @@
 "use client";
 import { ConfigProvider, Popconfirm, Table, TableColumnsType } from "antd";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { useLocale, useTranslations } from "next-intl";
 import {
@@ -30,6 +30,7 @@ const page = (props: Props) => {
   const [isAddPageFormOpen, setIsAddPageFormOpen] = useState<boolean>(false);
   const [isEditFormOpen, setIsEditFormOpen] = useState<boolean>(false);
   const [formRecord, setFormRecord] = useState<Page | null>(null);
+  const [expandedRowKeys, setExpandedRowKeys] = useState<string[]>([]);
 
   const {
     data: basePageData,
@@ -57,23 +58,23 @@ const page = (props: Props) => {
     }
   };
 
-  // console.log("basePageData", basePageData?.data);
-
   // ================= TABLE CONFIGURATIONS STARTS HERE =========================
-  const data: Page[] = basePageData?.data?.map((data: any) => ({
-    key: `${data?.id}`,
-    title: data?.title[locale],
-    type: data?.type,
-    slug: data.slug,
-    subPages: data?.subPages
-      ? data?.subPages?.map((subData: any) => ({
-          key: `${subData?.id}`,
-          title: subData?.title[locale],
-          type: subData?.type,
-          slug: subData.slug,
-        }))
-      : null,
-  }));
+  const data: Page[] = useMemo(() => {
+    return basePageData?.data?.map((data: any) => ({
+      key: `${data?.id}`,
+      title: data?.title[locale],
+      type: data?.type,
+      slug: data.slug,
+      subPages: data?.subPages
+        ? data?.subPages?.map((subData: any) => ({
+            key: `${subData?.id}`,
+            title: subData?.title[locale],
+            type: subData?.type,
+            slug: subData.slug,
+          }))
+        : null,
+    }));
+  }, []);
 
   const baseColumns: TableColumnsType<Page> = [
     {
@@ -195,6 +196,16 @@ const page = (props: Props) => {
     }
   }, [deletePageIsError, deletePageIsSuccess, deletePageError]);
 
+  useEffect(() => {
+    if (data) {
+      const targetArr = data
+        ?.filter((item) => item?.subPages && item?.subPages?.length > 0)
+        ?.map((obj) => obj.key);
+
+      setExpandedRowKeys(targetArr);
+    }
+  }, [data]);
+
   return (
     <div className="min-h-full flex flex-col gap-5 md:gap-10">
       <ConfigProvider
@@ -230,6 +241,19 @@ const page = (props: Props) => {
             pagination={false}
             loading={basePageIsLoading || deletePageIsLoading}
             expandable={{
+              expandedRowKeys,
+              onExpand: (expanded, record) => {
+                const key = record.key;
+                setExpandedRowKeys((prev) => {
+                  if (expanded) {
+                    // add key if it's not already in the list
+                    return [...prev, key];
+                  } else {
+                    // remove key if it's being collapsed
+                    return prev.filter((k) => k !== key);
+                  }
+                });
+              },
               expandIcon: ({ expanded, onExpand, record }) =>
                 record.subPages && record.subPages?.length > 0 ? (
                   expanded ? (

@@ -5,16 +5,21 @@ import React, { useEffect } from "react";
 import { motion } from "framer-motion";
 import { useLocale, useTranslations } from "next-intl";
 import CustomFormRequiredMark from "@/components/CustomFormRequiredMark";
-import { useUpdateHeroMutation } from "@/redux/api/homeApiSlice";
+import {
+  useRemoveHeroFilesMutation,
+  useUpdateHeroMutation,
+} from "@/redux/api/homeApiSlice";
 import toast from "react-hot-toast";
 import { getErrorMessage } from "@/utils/helpers";
 import Image from "next/image";
+import { PageTypeEnum } from "@/constants/enums";
 
 type Props = {
   defaultData: any;
+  getPageByTypeFn: any;
 };
 
-const Hero = ({ defaultData }: Props) => {
+const Hero = ({ defaultData, getPageByTypeFn }: Props) => {
   const t = useTranslations();
   const [form] = Form.useForm();
   const locale = useLocale();
@@ -28,6 +33,16 @@ const Hero = ({ defaultData }: Props) => {
       error: updateHeroError,
     },
   ] = useUpdateHeroMutation();
+
+  const [
+    removeHeroFilesFn,
+    {
+      isLoading: removeHeroFilesIsLoading,
+      isSuccess: removeHeroFilesIsSuccess,
+      isError: removeHeroFilesIsError,
+      error: removeHeroFilesError,
+    },
+  ] = useRemoveHeroFilesMutation();
 
   const handleSubmit = async (values: any) => {
     try {
@@ -63,9 +78,19 @@ const Hero = ({ defaultData }: Props) => {
     }
   };
 
+  const handleDeleteHeroFiles = async (files: string | string[]) => {
+    try {
+      await removeHeroFilesFn({ files }).unwrap();
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
   useEffect(() => {
     if (updateHeroIsSuccess) {
       toast.success(t("UPDATED_SUCCESSFULLY"));
+      getPageByTypeFn(PageTypeEnum.HOME);
+      form.resetFields(["heroImage"]);
     }
 
     if (updateHeroIsError) {
@@ -73,6 +98,19 @@ const Hero = ({ defaultData }: Props) => {
       toast.error(getErrorMessage(error));
     }
   }, [updateHeroIsError, updateHeroIsSuccess, updateHeroError]);
+
+  useEffect(() => {
+    if (removeHeroFilesIsSuccess) {
+      toast.success(t("DELETED_SUCCESSFULLY"));
+      getPageByTypeFn(PageTypeEnum.HOME);
+      form.resetFields(["heroImage"]);
+    }
+
+    if (removeHeroFilesIsError) {
+      const error = removeHeroFilesError as any;
+      toast.error(getErrorMessage(error));
+    }
+  }, [removeHeroFilesIsError, removeHeroFilesIsSuccess, removeHeroFilesError]);
 
   useEffect(() => {
     if (defaultData) {
@@ -121,7 +159,7 @@ const Hero = ({ defaultData }: Props) => {
               />
               <Popconfirm
                 title={t("ARE_YOU_SURE")}
-                onConfirm={() => console.log("hello")}
+                onConfirm={() => handleDeleteHeroFiles(img)}
               >
                 <motion.div
                   whileTap={{ scale: 0.9 }}
@@ -226,7 +264,7 @@ const Hero = ({ defaultData }: Props) => {
             whileTap={{ scale: 0.9 }}
             className="bg-ayda-pink-dark hover:bg-ayda-blue transition-colors duration-300 ease-in h-[39.6px] text-white py-[7px] px-[11px] rounded-[8px] flex justify-center items-center gap-2 mt-4 w-full"
           >
-            {updateHeroIsLoading && (
+            {(updateHeroIsLoading || removeHeroFilesIsLoading) && (
               <div className="animate-spin border-t-2 border-white border-solid rounded-full w-4 h-4" />
             )}
             <p className="font-medium">{t("SAVE_CHANGES")}</p>

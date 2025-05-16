@@ -7,6 +7,7 @@ import Info from "@/sections/info/Info";
 import Location from "@/sections/location/Location";
 import { useLazyGetPageByTypeQuery } from "@/redux/api/homeApiSlice";
 import { PageTypeEnum } from "@/constants/enums";
+import HomeTreatment from "@/sections/homeTreatment/HomeTreatment";
 
 type Props = {};
 
@@ -34,16 +35,31 @@ const home = (props: Props) => {
         }}
       >
         {/* hero section */}
-        <Hero defaultData={getPageByTypeData?.home} />
+        <Hero
+          defaultData={getPageByTypeData?.home}
+          getPageByTypeFn={getPageByTypeFn}
+        />
 
         {/* welcome section */}
-        <Welcome />
+        <Welcome
+          defaultData={getPageByTypeData?.home}
+          getPageByTypeFn={getPageByTypeFn}
+        />
+
+        {/* Home Treatment section */}
+        <HomeTreatment
+          defaultData={getPageByTypeData?.home}
+          getPageByTypeFn={getPageByTypeFn}
+        />
 
         {/* location section */}
         <Location />
 
         {/* info section */}
-        <Info />
+        <Info
+          defaultData={getPageByTypeData?.home}
+          getPageByTypeFn={getPageByTypeFn}
+        />
       </ConfigProvider>
     </div>
   );

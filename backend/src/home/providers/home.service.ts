@@ -2,6 +2,7 @@ import {
   BadRequestException,
   HttpException,
   Injectable,
+  NotFoundException,
   RequestTimeoutException,
 } from '@nestjs/common';
 import { CreateHeroSectionDto } from '../dtos/createHeroSection.dto';
@@ -9,6 +10,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Home } from '../home.entity';
 import { DataSource, Repository } from 'typeorm';
 import {
+  deleteFileFromSystem,
   mergeTranslatableText,
   normalizeTranslatableText,
   uploadFileToSystem,
@@ -21,6 +23,7 @@ import { CreateInfoSectionDto } from '../dtos/createInfoSection.dto';
 import { UpdateInfoSectionDto } from '../dtos/updateInfoSection.dto';
 import { CreateLocationSectionDto } from '../dtos/createLocationSection.dto';
 import { UpdateLocationSectionDto } from '../dtos/updateLocationSection.dto';
+import { UpdateHomeTreatmentDto } from '../dtos/updateHomeTreatment.dto';
 
 @Injectable()
 export class HomeService {
@@ -455,6 +458,67 @@ export class HomeService {
     }
   }
 
+  // update home treatment details
+  public async updateHomeTreatmentDetails(
+    updateHomeTreatmentDto: UpdateHomeTreatmentDto,
+  ) {
+    const queryRunner = this.dataSource.createQueryRunner();
+
+    try {
+      await queryRunner.connect();
+      await queryRunner.startTransaction();
+      // first get the only page with the type home
+      const homePage = await queryRunner.manager.findOne(Page, {
+        where: {
+          type: PageTypeEnum.HOME,
+        },
+        relations: ['home'],
+      });
+
+      if (!homePage) {
+        throw new BadRequestException('Home page does not exist');
+      }
+
+      // Normalize the translatable fields
+      const { treatmentDescription, treatmentSubTitle, treatmentTitle } =
+        updateHomeTreatmentDto;
+
+      // Apply updates to the home entity
+      homePage.home.treatmentTitle = mergeTranslatableText(
+        homePage.home.treatmentTitle,
+        treatmentTitle,
+      );
+      homePage.home.treatmentSubTitle = mergeTranslatableText(
+        homePage.home.treatmentSubTitle,
+        treatmentSubTitle,
+      );
+      homePage.home.treatmentDescription = mergeTranslatableText(
+        homePage.home.treatmentDescription,
+        treatmentDescription,
+      );
+
+      await queryRunner.manager.save(homePage);
+      await queryRunner.commitTransaction();
+
+      return {
+        message: 'Info section updated successfully',
+      };
+    } catch (error) {
+      await queryRunner.rollbackTransaction();
+      throw new HttpException(error.message, error.status || 500);
+    } finally {
+      try {
+        // release connection
+        await queryRunner.release();
+      } catch (error) {
+        throw new RequestTimeoutException(
+          'Could not release connection transaction',
+          { description: String(error) },
+        );
+      }
+    }
+  }
+
   // create location detail
   public async createLocationDetails(
     createLocationSectionDto: CreateLocationSectionDto,
@@ -556,5 +620,34 @@ export class HomeService {
         );
       }
     }
+  }
+
+  public async removeFileFromHero(file: string | string[]) {
+    const target = await this.pageRepo.findOne({
+      where: {
+        type: PageTypeEnum.HOME,
+      },
+      relations: ['home'],
+    });
+    if (!target) throw new NotFoundException('Target section not found');
+
+    const targetFiles = Array.isArray(file) ? file : [file];
+    const originalFiles = target.home.hero ?? [];
+
+    // Remove the files from the image array
+    const updatedFiles = originalFiles.filter(
+      (img: string) => !targetFiles.includes(img),
+    );
+
+    // Update the DB
+    target.home.hero = updatedFiles;
+    await this.pageRepo.save(target);
+
+    // Delete files from the storage system
+    await deleteFileFromSystem(targetFiles);
+
+    return {
+      message: 'Hero files deleted successfully',
+    };
   }
 }

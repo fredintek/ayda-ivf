@@ -60,7 +60,7 @@ export class Section {
     transformer: SafeJsonTransformer,
   })
   table?: {
-    headers: string[];
-    rows: Record<string, any>[];
+    headers: TranslatableText[];
+    rows: Record<string, TranslatableText>[];
   };
 }

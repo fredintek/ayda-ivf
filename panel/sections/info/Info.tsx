@@ -1,19 +1,84 @@
 import { Form, Input } from "antd";
-import { useTranslations } from "next-intl";
-import React from "react";
+import { useLocale, useTranslations } from "next-intl";
+import React, { useEffect } from "react";
 import { motion } from "framer-motion";
 import Richtext from "@/components/richtext/Richtext";
 import CustomFormRequiredMark from "@/components/CustomFormRequiredMark";
+import { useUpdateInfoMutation } from "@/redux/api/homeApiSlice";
+import toast from "react-hot-toast";
+import { PageTypeEnum } from "@/constants/enums";
+import { getErrorMessage } from "@/utils/helpers";
 
-type Props = {};
+type Props = {
+  defaultData: any;
+  getPageByTypeFn: any;
+};
 
-const Info = (props: Props) => {
+const Info = ({ defaultData, getPageByTypeFn }: Props) => {
   const t = useTranslations();
   const [form] = Form.useForm();
+  const locale = useLocale();
 
-  const handleSubmit = (values: any) => {
-    console.log("cleaned values", values);
+  const [
+    updateInfoFn,
+    {
+      isLoading: updateInfoIsLoading,
+      isSuccess: updateInfoIsSuccess,
+      isError: updateInfoIsError,
+      error: updateInfoError,
+    },
+  ] = useUpdateInfoMutation();
+
+  const handleSubmit = async (values: any) => {
+    try {
+      await updateInfoFn(values).unwrap();
+    } catch (error) {
+      console.error(error);
+    }
   };
+
+  useEffect(() => {
+    if (updateInfoIsSuccess) {
+      toast.success(t("UPDATED_SUCCESSFULLY"));
+      getPageByTypeFn(PageTypeEnum.HOME);
+    }
+
+    if (updateInfoIsError) {
+      const error = updateInfoError as any;
+      toast.error(getErrorMessage(error));
+    }
+  }, [updateInfoIsError, updateInfoIsSuccess, updateInfoError]);
+
+  useEffect(() => {
+    if (defaultData) {
+      form.setFieldsValue({
+        phone: defaultData?.phone,
+        email: defaultData?.email,
+        address: {
+          [locale]: defaultData?.address[locale],
+        },
+      });
+
+      if (defaultData?.facebook) {
+        form.setFieldsValue({
+          facebook: defaultData?.facebook,
+        });
+      }
+
+      if (defaultData?.instagram) {
+        form.setFieldsValue({
+          instagram: defaultData?.instagram,
+        });
+      }
+
+      if (defaultData?.youtube) {
+        form.setFieldsValue({
+          youtube: defaultData?.youtube,
+        });
+      }
+    }
+  }, [form, defaultData]);
+
   return (
     <section className="h-full bg-white rounded-lg p-4 overflow-y-auto">
       <p className="mb-3 font-bold capitalize text-lg md:text-xl">
@@ -31,7 +96,7 @@ const Info = (props: Props) => {
         >
           {/* Address */}
           <Form.Item
-            name="address"
+            name={["address", locale]}
             label={t("ADDRESS")}
             rules={[
               {
@@ -144,6 +209,9 @@ const Info = (props: Props) => {
             whileTap={{ scale: 0.9 }}
             className="bg-ayda-pink-dark hover:bg-ayda-blue transition-colors duration-300 ease-in h-[39.6px] text-white py-[7px] px-[11px] rounded-[8px] flex justify-center items-center gap-2 mt-4 w-full"
           >
+            {updateInfoIsLoading && (
+              <div className="animate-spin border-t-2 border-white border-solid rounded-full w-4 h-4" />
+            )}
             <p className="font-medium">{t("SAVE_CHANGES")}</p>
           </motion.button>
         </Form>
