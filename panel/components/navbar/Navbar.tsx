@@ -48,7 +48,7 @@ const Navbar = (props: Props) => {
       <div className="container h-[60px] flex items-center justify-between">
         {/* left */}
         <Link
-          href="/"
+          href="/dashboard/analytics"
           className="relative w-[80px] h-[40px] md:w-[125px] md:h-[65px]"
         >
           <Image

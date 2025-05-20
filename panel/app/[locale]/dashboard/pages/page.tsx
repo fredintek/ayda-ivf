@@ -7,6 +7,7 @@ import {
   DeleteOutlined,
   DownOutlined,
   EditOutlined,
+  EyeOutlined,
   PlusOutlined,
   RightOutlined,
 } from "@ant-design/icons";
@@ -74,7 +75,7 @@ const page = (props: Props) => {
           }))
         : null,
     }));
-  }, []);
+  }, [basePageData]);
 
   const baseColumns: TableColumnsType<Page> = [
     {
@@ -120,7 +121,7 @@ const page = (props: Props) => {
                   href={`pages/${record?.slug}/edit`}
                   className="w-6 h-6 border border-gray-300 rounded-md flex justify-center items-center hover:text-inherit"
                 >
-                  <EditOutlined />
+                  <EyeOutlined />
                 </Link>
               </div>
             )}
@@ -164,7 +165,7 @@ const page = (props: Props) => {
             href={`pages/${record?.slug}/edit`}
             className="w-6 h-6 border border-gray-300 rounded-md flex justify-center items-center hover:text-inherit"
           >
-            <EditOutlined />
+            <EyeOutlined />
           </Link>
 
           <Popconfirm
