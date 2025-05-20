@@ -34,9 +34,10 @@ const Navbar = (props: Props) => {
     refetchOnFocus: true,
   });
 
-  const navLinks = [
-    ...useMemo(() => {
-      return basePagesData?.data
+  // navLinks
+  const memoizedBasePages = useMemo(() => {
+    return (
+      basePagesData?.data
         ?.filter((obj: any) => obj.type !== PageTypeEnum.HOME)
         ?.map((data: any) => ({
           id: data?.id,
@@ -51,9 +52,13 @@ const Navbar = (props: Props) => {
                 slug: subData.slug,
               }))
             : null,
-        }));
-    }, [basePagesData?.data]),
-    ...extraPages?.map((page: any) => ({
+        })) || []
+    ); // Fallback to empty array if undefined
+  }, [basePagesData?.data, locale]);
+
+  const navLinks = [
+    ...memoizedBasePages,
+    ...(extraPages?.map((page: any) => ({
       id: page?.id,
       name: t(page?.name),
       type: page?.type,
@@ -66,7 +71,7 @@ const Navbar = (props: Props) => {
             slug: subData.slug,
           }))
         : null,
-    })),
+    })) ?? []),
   ];
 
   useEffect(() => {
@@ -136,7 +141,7 @@ const Navbar = (props: Props) => {
         {/* right */}
         <div className="hidden md:flex items-center gap-6">
           <ul className="flex items-center gap-6 text-ayda-black capitalize">
-            {navLinks.map((link: any, idx: number) => (
+            {navLinks?.map((link: any, idx: number) => (
               <NavLink
                 key={idx}
                 name={link.name}
@@ -185,7 +190,7 @@ const Navbar = (props: Props) => {
         } flex flex-col py-4`}
       >
         <ul className="container flex flex-col gap-3 text-ayda-black capitalize">
-          {navLinks.map((link: any, idx: number) => (
+          {navLinks?.map((link: any, idx: number) => (
             <NavLink
               key={idx}
               name={link.name}

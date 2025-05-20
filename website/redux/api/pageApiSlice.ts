@@ -9,7 +9,14 @@ export const pageApiSlice = apiSlice.injectEndpoints({
         url: "page/base",
       }),
     }),
+
+    // get page by slug
+    getPageBySlug: builder.query({
+      query: (slug: string) => ({
+        url: `page/slug/${slug}`,
+      }),
+    }),
   }),
 });
 
-export const { useGetBasePagesQuery } = pageApiSlice;
+export const { useGetBasePagesQuery, useGetPageBySlugQuery } = pageApiSlice;

@@ -152,8 +152,7 @@ export const SafeJsonTransformer = {
   to: (value: any) => (value === undefined || value === null ? {} : value),
 
   // runs After reading from DB
-  from: (value: string | null) => {
-    if (!value) return {};
+  from: (value: any) => {
     try {
       return typeof value === 'string' ? JSON.parse(value) : value;
     } catch (e) {

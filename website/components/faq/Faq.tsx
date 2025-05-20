@@ -1,16 +1,18 @@
 "use client";
 import { faArrowDown } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { useLocale } from "next-intl";
 import React, { useRef, useState } from "react";
 
 type Props = {
-  question: string;
-  answer: string;
+  question: any;
+  answer: any;
 };
 
 const Faq = ({ question, answer }: Props) => {
   const [active, setActive] = useState(false);
   const contentRef = useRef<HTMLDivElement>(null);
+  const locale = useLocale();
 
   return (
     <div className="border p-2 rounded-md border-ayda-blue h-fit transition-all duration-300">
@@ -20,7 +22,7 @@ const Faq = ({ question, answer }: Props) => {
         className="flex items-center justify-between gap-2 cursor-pointer"
       >
         <p className="text-sm md:text-lg text-ayda-pink-light capitalize font-medium mb-2">
-          {question}
+          {question[locale]}
         </p>
         <div
           className={`w-5 h-5 md:w-8 md:h-8 rounded-md bg-ayda-pink-dark p-2 hover:bg-ayda-blue transition-all duration-300 ease-in flex justify-center items-center my-2 md:my-4 ${
@@ -43,9 +45,8 @@ const Faq = ({ question, answer }: Props) => {
           overflow: "hidden",
         }}
         className="text-sm md:text-base text-ayda-gray-dark"
-      >
-        {answer}
-      </div>
+        dangerouslySetInnerHTML={{ __html: answer[locale] }}
+      />
     </div>
   );
 };
