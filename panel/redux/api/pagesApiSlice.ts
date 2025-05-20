@@ -10,7 +10,7 @@ export const pagesApiSlice = apiSlice.injectEndpoints({
       }),
     }),
 
-    // get all pages
+    // get all base pages
     getBasePages: builder.query({
       query: () => ({
         url: "page/base",

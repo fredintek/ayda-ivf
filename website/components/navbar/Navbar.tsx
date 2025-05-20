@@ -2,18 +2,23 @@
 import { faPhone } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Image from "next/image";
-import React, { useEffect, useRef, useState } from "react";
-import { navLinks, navLinksType } from "./data";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import NavLink from "./NavLink";
 import Hamburger from "./Hamburger";
 import { motion } from "framer-motion";
 import { Link } from "@/i18n/navigation";
 import LanguageSwitcher from "./LanguageSwitcher";
 import { usePathname } from "next/navigation";
+import { useGetBasePagesQuery } from "@/redux/api/pageApiSlice";
+import { useLocale, useTranslations } from "next-intl";
+import { PageTypeEnum } from "@/constants/enum";
+import { extraPages } from "@/constants/pages";
 
 type Props = {};
 
 const Navbar = (props: Props) => {
+  const locale = useLocale();
+  const t = useTranslations();
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [isNavOpen, setIsNavOpen] = useState<boolean>(false);
@@ -24,6 +29,45 @@ const Navbar = (props: Props) => {
   const mobileNavLinkRefs = useRef<(HTMLDivElement | null)[]>([]);
   const languageSwitcherMobileRef = useRef<HTMLDivElement | null>(null);
   const languageSwitcherDesktopRef = useRef<HTMLDivElement | null>(null);
+
+  const { data: basePagesData } = useGetBasePagesQuery(undefined, {
+    refetchOnFocus: true,
+  });
+
+  const navLinks = [
+    ...useMemo(() => {
+      return basePagesData?.data
+        ?.filter((obj: any) => obj.type !== PageTypeEnum.HOME)
+        ?.map((data: any) => ({
+          id: data?.id,
+          name: data?.title[locale],
+          type: data?.type,
+          slug: data?.subPages?.length > 0 ? null : data.slug,
+          subpage: data?.subPages
+            ? data?.subPages?.map((subData: any) => ({
+                id: subData?.id,
+                name: subData?.title[locale],
+                type: subData?.type,
+                slug: subData.slug,
+              }))
+            : null,
+        }));
+    }, [basePagesData?.data]),
+    ...extraPages?.map((page: any) => ({
+      id: page?.id,
+      name: t(page?.name),
+      type: page?.type,
+      slug: page?.subPages?.length > 0 ? null : page.slug,
+      subpage: page?.subPages
+        ? page?.subPages?.map((subData: any) => ({
+            id: subData?.id,
+            name: t(page?.name),
+            type: subData?.type,
+            slug: subData.slug,
+          }))
+        : null,
+    })),
+  ];
 
   useEffect(() => {
     const handleScroll = () => {
@@ -92,7 +136,7 @@ const Navbar = (props: Props) => {
         {/* right */}
         <div className="hidden md:flex items-center gap-6">
           <ul className="flex items-center gap-6 text-ayda-black capitalize">
-            {navLinks.map((link: navLinksType, idx: number) => (
+            {navLinks.map((link: any, idx: number) => (
               <NavLink
                 key={idx}
                 name={link.name}
@@ -141,7 +185,7 @@ const Navbar = (props: Props) => {
         } flex flex-col py-4`}
       >
         <ul className="container flex flex-col gap-3 text-ayda-black capitalize">
-          {navLinks.map((link: navLinksType, idx: number) => (
+          {navLinks.map((link: any, idx: number) => (
             <NavLink
               key={idx}
               name={link.name}
