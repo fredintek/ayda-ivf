@@ -53,7 +53,7 @@ const home = (props: Props) => {
         />
 
         {/* location section */}
-        <Location />
+        {/* <Location /> */}
 
         {/* info section */}
         <Info

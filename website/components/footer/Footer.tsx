@@ -87,18 +87,19 @@ const Footer = (props: Props) => {
             </p>
             <div className="flex flex-col gap-2 items-center">
               <p className="text-base text-ayda-gray-dark capitalize">
-                {t("PHONE")}:{" "}
+                {t("PHONE")}:
                 <a
-                  href="#"
+                  href={`https://wa.me/${homeData?.phone}`}
+                  target="_blank"
                   className="text-ayda-pink-light font-medium hover:text-ayda-pink-dark"
                 >
                   {homeData?.phone}
                 </a>
               </p>
               <p className="text-base text-ayda-gray-dark capitalize">
-                {t("EMAIL")}:{" "}
+                {t("EMAIL")}:
                 <a
-                  href="#"
+                  href={`mailto:${homeData?.email}`}
                   className="text-ayda-pink-light lowercase font-medium hover:text-ayda-pink-dark"
                 >
                   {homeData?.email}
