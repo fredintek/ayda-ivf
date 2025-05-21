@@ -74,10 +74,8 @@ export function IsTranslatableText(validationOptions?: ValidationOptions) {
 
           // Ensure all keys are valid languages and values are non-empty strings
           return keys.every(
-            (k) =>
-              SUPPORTED_LANGUAGES.includes(k as any) &&
-              isString(value[k]) &&
-              value[k].trim().length > 0,
+            (k) => SUPPORTED_LANGUAGES.includes(k as any) && isString(value[k]),
+            // &&value[k].trim().length > 0,
           );
         },
         defaultMessage(_args: ValidationArguments) {
@@ -179,30 +177,42 @@ export const SafeJsonArrayTransformer = {
 };
 
 export function transformJsonStringToObject({ value, obj }: TransformFnParams) {
+  if (value === null || value === undefined || value === '') return undefined;
   if (typeof value === 'string') {
     try {
-      return JSON.parse(value);
+      const parsed = JSON.parse(value);
+      return Object.keys(parsed).length ? parsed : undefined;
     } catch {
-      return {};
+      return undefined;
     }
   }
   return value;
 }
 
 export function transformRows({ value }: TransformFnParams) {
+  if (!value || typeof value !== 'object') return undefined;
+
   if (Array.isArray(value)) {
-    return value.map((item) => {
-      if (typeof item === 'string') {
-        try {
-          return JSON.parse(item);
-        } catch {
-          return {};
+    const parsedRows = value
+      .map((item) => {
+        if (typeof item === 'string') {
+          try {
+            const parsed = JSON.parse(item);
+            return typeof parsed === 'object' && parsed !== null
+              ? parsed
+              : null;
+          } catch {
+            return null;
+          }
         }
-      }
-      return item;
-    });
+        return typeof item === 'object' && item !== null ? item : null;
+      })
+      .filter((row) => row !== null);
+
+    return parsedRows.length > 0 ? parsedRows : undefined;
   }
-  return [];
+
+  return undefined;
 }
 
 export function mergeFilesIntoData<T>(

@@ -9,7 +9,10 @@ import { motion } from "framer-motion";
 import { Link } from "@/i18n/navigation";
 import LanguageSwitcher from "./LanguageSwitcher";
 import { usePathname } from "next/navigation";
-import { useGetBasePagesQuery } from "@/redux/api/pageApiSlice";
+import {
+  useGetBasePagesQuery,
+  useGetPageByTypeQuery,
+} from "@/redux/api/pageApiSlice";
 import { useLocale, useTranslations } from "next-intl";
 import { PageTypeEnum } from "@/constants/enum";
 import { extraPages } from "@/constants/pages";
@@ -33,6 +36,15 @@ const Navbar = (props: Props) => {
   const { data: basePagesData } = useGetBasePagesQuery(undefined, {
     refetchOnFocus: true,
   });
+
+  // get home data
+  const { data: getPageByTypeHome } = useGetPageByTypeQuery(PageTypeEnum.HOME, {
+    refetchOnFocus: true,
+  });
+
+  const homeData = useMemo(() => {
+    return getPageByTypeHome?.home;
+  }, [getPageByTypeHome?.home]);
 
   // navLinks
   const memoizedBasePages = useMemo(() => {
@@ -153,12 +165,16 @@ const Navbar = (props: Props) => {
               />
             ))}
           </ul>
-          <div className="w-8 h-8 cursor-pointer rounded-md bg-ayda-pink-dark p-2 hover:bg-ayda-blue transition-colors duration-300 ease-in flex justify-center items-center my-2 md:my-4">
+          <a
+            target="_blank"
+            href={`https://wa.me/${homeData?.phone}`}
+            className="w-8 h-8 cursor-pointer rounded-md bg-ayda-pink-dark p-2 hover:bg-ayda-blue transition-colors duration-300 ease-in flex justify-center items-center my-2 md:my-4"
+          >
             <FontAwesomeIcon
               icon={faPhone}
               className="text-white text-sm md:text-lg"
             />
-          </div>
+          </a>
           {/* language switcher */}
           <LanguageSwitcher
             ref={languageSwitcherDesktopRef}
@@ -202,13 +218,14 @@ const Navbar = (props: Props) => {
             />
           ))}
         </ul>
-        <motion.div
-          whileTap={{ scale: 0.9 }}
+        <a
+          target="_blank"
+          href={`https://wa.me/${homeData?.phone}`}
           className="w-[90%] mt-auto mx-auto cursor-pointer rounded-md bg-ayda-pink-dark p-2 hover:bg-ayda-blue transition-colors duration-300 ease-in flex justify-center items-center gap-2"
         >
           <FontAwesomeIcon icon={faPhone} className="text-white text-sm" />
-          <p className="text-white text-sm">+90 548 825 28 21</p>
-        </motion.div>
+          <p className="text-white text-sm">{homeData?.phone}</p>
+        </a>
       </div>
     </nav>
   );

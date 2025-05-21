@@ -7,13 +7,13 @@ import {
   RequestTimeoutException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Section } from '../section.entity';
+import { Section, SectionTypeEnum } from '../section.entity';
 import { DataSource, Repository } from 'typeorm';
 import {
   CreateSectionDto,
   CreateSectionDtoWithFiles,
 } from '../dtos/createSection.dto';
-import { Page } from 'src/page/page.entity';
+import { Page, PageTypeEnum } from 'src/page/page.entity';
 import {
   deleteFileFromSystem,
   mergeTranslatableText,
@@ -154,11 +154,14 @@ export class SectionService {
       targetSection.description =
         mergeTranslatableText(targetSection.description, description) ??
         targetSection.description;
-      targetSection.disclaimer =
-        mergeTranslatableText(targetSection.disclaimer, disclaimer) ??
-        targetSection.disclaimer;
-      // targetSection.type = type ?? targetSection.type;
-      targetSection.table = table ?? targetSection.table;
+
+      if (targetSection.type !== SectionTypeEnum.FAQ) {
+        targetSection.disclaimer =
+          mergeTranslatableText(targetSection.disclaimer, disclaimer) ??
+          targetSection.disclaimer;
+        // targetSection.type = type ?? targetSection.type;
+        targetSection.table = table ?? targetSection.table;
+      }
 
       // handle images if provided
       if ('files' in updateSectionDto && updateSectionDto.files?.length) {

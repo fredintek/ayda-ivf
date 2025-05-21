@@ -1,7 +1,8 @@
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import React from "react";
 import DynamicContentRender from "../DynamicContentRender";
 import { PageTypeEnum } from "@/constants/enum";
+import { formatPrice } from "@/utils/helpers";
 
 type Props = {
   pageData: any;
@@ -9,6 +10,7 @@ type Props = {
 
 const Default = ({ pageData }: Props) => {
   const locale = useLocale();
+  const t = useTranslations();
   return (
     <div className="container flex flex-col gap-5 py-5 md:py-10">
       {/* subpage title */}
@@ -26,8 +28,15 @@ const Default = ({ pageData }: Props) => {
       {/* treatment notice */}
       {pageData?.type === PageTypeEnum.TREATMENT && (
         <div className="flex flex-col items-center font-semibold text-sm uppercase">
-          <p>TÜP BEBEK TEDAVİSİ İŞLEMİ ÜCRETİ: 3.500 €</p>
-          <p>KALAN EMBRİYOLARIN SAKLANMASI: YILLIK 600€</p>
+          <p>
+            {pageData?.title[locale]}{" "}
+            {pageData?.treatment?.priceType[locale] ?? t("PROCESSING_FEE")}:{" "}
+            {formatPrice(locale, Number(pageData?.treatment?.price))}
+          </p>
+          <p>
+            {t("STORAGE_OF_REMAINING_EMBRYOS")}: {t("YEARLY")}{" "}
+            {formatPrice(locale, 600)}
+          </p>
         </div>
       )}
     </div>

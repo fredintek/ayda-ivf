@@ -83,7 +83,11 @@ const SectionBuilderEdit = ({ defaultData }: Props) => {
       }
 
       // Disclaimer (optional)
-      if (values.disclaimer && Object.values(values.disclaimer).some(Boolean)) {
+      if (
+        values.disclaimer &&
+        Object.keys(values.disclaimer).length > 0 &&
+        Object.values(values.disclaimer).some(Boolean)
+      ) {
         formData.append("disclaimer", JSON.stringify(values.disclaimer));
       }
 

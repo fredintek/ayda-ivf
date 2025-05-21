@@ -42,6 +42,7 @@ const persistConfig = {
     typeof window === "undefined"
       ? createNoopStorage()
       : createWebStorage("local"),
+  blacklist: ["api"],
 };
 
 // combine redusers for different slices

@@ -10,7 +10,7 @@ const page = (props: Props) => {
   const params = useParams();
   const { data: getPageBySlug } = useGetPageBySlugQuery(params?.slug as string);
 
-  console.log("getPageBySlug", getPageBySlug);
+  //   console.log("getPageBySlug", getPageBySlug);
   if (!getPageBySlug) return null;
   return (
     <>

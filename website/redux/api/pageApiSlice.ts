@@ -1,7 +1,6 @@
 import apiSlice from ".";
 
 export const pageApiSlice = apiSlice.injectEndpoints({
-  overrideExisting: true,
   endpoints: (builder) => ({
     // get all base pages
     getBasePages: builder.query({
@@ -16,7 +15,18 @@ export const pageApiSlice = apiSlice.injectEndpoints({
         url: `page/slug/${slug}`,
       }),
     }),
+
+    // get page by type
+    getPageByType: builder.query({
+      query: (type: string) => ({
+        url: `page/type/${type}`,
+      }),
+    }),
   }),
 });
 
-export const { useGetBasePagesQuery, useGetPageBySlugQuery } = pageApiSlice;
+export const {
+  useGetBasePagesQuery,
+  useGetPageBySlugQuery,
+  useGetPageByTypeQuery,
+} = pageApiSlice;

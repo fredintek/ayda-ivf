@@ -1,75 +1,42 @@
 "use client";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay } from "swiper/modules";
-import { motion } from "framer-motion";
 import Image from "next/image";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCheck } from "@fortawesome/free-solid-svg-icons";
-import { useTranslations } from "next-intl";
-
-const heroData = [
-  {
-    image: "/images/hero-1.png",
-  },
-  {
-    image: "/images/hero-2.jpg",
-  },
-  {
-    image: "/images/hero-3.jpg",
-  },
-  {
-    image: "/images/hero-4.jpg",
-  },
-  {
-    image: "/images/hero-5.jpg",
-  },
-];
-
-const treatments = [
-  {
-    name: "In vitro fertilization (IVF)-ICSI",
-    href: "#",
-  },
-  {
-    name: "Embryo Genetic Screening (NGS, Single Gene)",
-    href: "#",
-  },
-  {
-    name: "Egg Donation",
-    href: "#",
-  },
-  {
-    name: "Sex Selection (PGD)",
-    href: "#",
-  },
-  {
-    name: "Sperm Donation",
-    href: "#",
-  },
-  {
-    name: "Egg Freezing",
-    href: "#",
-  },
-  {
-    name: "Embryo Donation",
-    href: "#",
-  },
-  {
-    name: "Surrogacy",
-    href: "#",
-  },
-  {
-    name: "Ovarian & Endometrial PRP",
-    href: "#",
-  },
-  {
-    name: "Embryo Genetic Screening (PGD)",
-    href: "#",
-  },
-];
+import { useLocale, useTranslations } from "next-intl";
+import { useGetPageByTypeQuery } from "@/redux/api/pageApiSlice";
+import { PageTypeEnum } from "@/constants/enum";
+import { useMemo } from "react";
+import Link from "next/link";
 
 export default function Home() {
   const t = useTranslations();
+  const locale = useLocale();
+
+  // get home data
+  const { data: getPageByTypeHome } = useGetPageByTypeQuery(PageTypeEnum.HOME, {
+    refetchOnFocus: true,
+  });
+
+  const homeData = useMemo(() => {
+    return getPageByTypeHome?.home;
+  }, [getPageByTypeHome?.home]);
+
+  // get treatments
+  const { data: getPageByTypeTreatment } = useGetPageByTypeQuery(
+    PageTypeEnum.TREATMENT,
+    {
+      refetchOnFocus: true,
+    }
+  );
+
+  const treatmentData = useMemo(() => {
+    return getPageByTypeTreatment?.subPages;
+  }, [getPageByTypeTreatment?.subPages]);
+
+  if (!homeData || !treatmentData) return null;
+
   return (
     <div className="flex-1">
       {/* HERO SECTION */}
@@ -85,11 +52,11 @@ export default function Home() {
             pauseOnMouseEnter: false,
           }}
         >
-          {heroData.map((item, idx: number) => (
+          {homeData?.hero.map((item: string, idx: number) => (
             <SwiperSlide key={idx} className="w-full h-full">
               <div
                 style={{
-                  backgroundImage: `url('/images/dots.png'), url(${item.image})`,
+                  backgroundImage: `url('/images/dots.png'), url(${process.env.NEXT_PUBLIC_API_UPLOADS}${item})`,
                   backgroundRepeat: "repeat, no-repeat",
                   backgroundPosition: "top left, center",
                   backgroundSize: "auto, cover",
@@ -103,22 +70,32 @@ export default function Home() {
         {/* hero description */}
         <div className="z-30 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
           <p className="text-sm breakpoint-500:text-base md:text-xl text-ayda-pink-light text-center">
-            Come to us to have you
+            {homeData?.shortText[locale]}
           </p>
-          <p className="text-2xl breakpoint-500:text-4xl md:text-7xl text-ayda-pink-dark max-w-[650px] text-center font-medium">
-            Let's give the best gift
+          <p className="text-2xl breakpoint-500:text-3xl md:text-6xl text-ayda-pink-dark text-center font-medium">
+            {homeData?.title[locale]}
           </p>
         </div>
 
-        {/* opening hours */}
-        <p className="z-30 font-medium uppercase absolute top-1/2 right-0 -translate-y-1/2 text-xs breakpoint-500:text-base md:text-xl text-ayda-white tracking-[5px] rotate-90 translate-x-[calc(50%-16px)] breakpoint-500:translate-x-[calc(50%-24px)] md:translate-x-[calc(50%-28px)] whitespace-nowrap">
-          Monday - Friday: 9:00 - 14:00
+        {/* opening hours weekday */}
+        <p className="z-30 font-medium uppercase absolute top-1/2 right-0 -translate-y-1/2 text-xs md:text-xl text-ayda-white tracking-[5px] rotate-90 translate-x-[calc(50%-16px)] breakpoint-500:translate-x-[calc(50%-24px)] md:translate-x-[calc(50%-28px)] whitespace-nowrap">
+          {homeData?.weekdayHours[locale]}
         </p>
 
-        {/* ayda stamp */}
-        <p className="z-30 capitalize absolute bottom-4 left-4 text-xs breakpoint-500:text-base md:text-xl text-ayda-white font-medium">
-          {t("AYDA_IVF_CENTER")}
-        </p>
+        <div className="flex flex-col sm:flex-row gap-1 items-start sm:gap-0 sm:justify-between absolute bottom-[5px] border w-full px-4">
+          {/* ayda name stamp */}
+          <p className="z-30 capitalize text-xs md:text-sm text-ayda-white font-medium">
+            {t("AYDA_IVF_CENTER")}
+          </p>
+
+          {/* opening hours weekend */}
+          {homeData?.weekendHours &&
+            Object.keys(homeData?.weekendHours).length > 0 && (
+              <p className="z-30 capitalize text-xs md:text-sm text-ayda-white font-medium">
+                {homeData?.weekendHours[locale]}
+              </p>
+            )}
+        </div>
       </section>
 
       {/* WELCOME SECTION */}
@@ -136,7 +113,7 @@ export default function Home() {
               <Image
                 style={{ filter: "drop-shadow(0px 4px 4px black)" }}
                 fill
-                src="/images/ayda-ceo.png"
+                src={`${process.env.NEXT_PUBLIC_API_UPLOADS}${homeData?.welcomeImages[0]}`}
                 alt="ayda-ceo"
                 sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                 priority
@@ -153,51 +130,21 @@ export default function Home() {
             <p className="text-ayda-black capitalize text-2xl md:text-3xl font-medium tracking-wide text-center mb-2">
               {t("WELCOME")}
             </p>
-            <div className="text-sm md:text-base text-ayda-gray-dark">
-              Our clinic, located in the center of Nicosia, the capital of
-              Northern Cyprus, is part of Elite Hospital and has been working
-              tirelessly for years to help you achieve pregnancy. We are here to
-              help all individuals who apply to our clinic with the desire to
-              have a child, to the extent that science allows, with many
-              techniques and methods, and with our most modern, innovative and
-              state-of-the-art infrastructure . I first started my 8-year
-              professional life in IVF in Wiesbaden, Germany. For me, continuing
-              my profession within the framework of ethical rules has always
-              been above all else since the day I first took IVF. I understood
-              how sacred and meaningful my profession was from the first day I
-              transferred my first patient and shared her joy of pregnancy. It
-              is a great responsibility for the person in front of you to trust
-              you and choose you, and it requires dedication and work. You
-              embark on a meaningful and important journey with the patient .
-              You laugh and cry together. Your patient is stressed; you are the
-              one who will provide the most beautiful and most accurate
-              consolation. Your patient is anxious; you are the one who is by
-              her side and understands her. Your patient has gone through all
-              these processes and the pregnancy test day has come; you are the
-              one who will share this great excitement with her. You will share
-              her biggest and most important secret and hope . That is why it is
-              very important to be sincere, truthful and honest with your
-              patient . At the end of the day, the beautiful results of mutual
-              efforts, being able to give our patients eternal happiness by
-              giving them children, the prayers and thanks they read to you
-              every time they look at their children are priceless feelings.
-              When a person shares all these feelings, they draw the right path
-              for their patients to get pregnant and steps are taken to achieve
-              success with mutual understanding and effort. Here lies the answer
-              to the question my patients have been asking for years, 'How can
-              you be so successful and positive?' We receive our energy from you
-              and give it back to you. I can't thank enough each and every
-              individual who chooses us for believing and trusting us and
-              walking together on this path . If you haven't met us yet and want
-              to embark on the IVF journey, let's take this step together. Let's
-              take you one step further to become a family.
-            </div>
+            <div
+              className="text-sm md:text-base text-ayda-gray-dark"
+              dangerouslySetInnerHTML={{
+                __html: homeData?.welcomeDescription[locale],
+              }}
+            />
             <p className="text-ayda-black capitalize text-xl md:text-2xl font-medium text-right mt-3">
-              Tanyel felek, ms
+              {homeData?.welcomeFullName}
             </p>
-            <p className="text-sm md:text-base text-ayda-pink-dark capitalize text-right font-medium">
-              Ayda ivf team director & embryology laboratory manager
-            </p>
+            <p
+              className="text-sm md:text-base text-ayda-pink-dark capitalize text-right font-medium"
+              dangerouslySetInnerHTML={{
+                __html: homeData?.welcomeOccupation[locale],
+              }}
+            />
           </div>
         </div>
       </section>
@@ -215,26 +162,24 @@ export default function Home() {
           className="container flex flex-col items-center"
         >
           <p className="text-sm md:text-base text-ayda-pink-dark uppercase text-center font-medium">
-            {t("MOST_FREQUENTLY")}
+            {/* {t("MOST_FREQUENTLY")} */}
+            {homeData?.treatmentSubTitle[locale]}
           </p>
           <p className="text-ayda-black capitalize text-2xl md:text-3xl font-medium tracking-wide text-center mb-2">
-            {t("OUR_TREATMENT_METHOD")}
+            {/* {t("OUR_TREATMENT_METHOD")} */}
+            {homeData?.treatmentTitle[locale]}
           </p>
-          <div className="text-sm md:text-base text-ayda-gray-dark text-center">
-            Before you visit Ayda IVF Team, be sure to take a look at our
-            treatment methods that we have prepared especially for you, with
-            every detail carefully considered, so that you can have more
-            detailed information about your treatment. Here, you will have the
-            opportunity to examine your suitable treatment more closely and get
-            detailed information. After reviewing our treatments, please
-            remember that we are just a phone call away for any questions you
-            may have. We look forward to meeting you and providing you with
-            professional assistance so that you can have a healthy baby.
-          </div>
+          <div
+            className="text-sm md:text-base text-ayda-gray-dark text-center"
+            dangerouslySetInnerHTML={{
+              __html: homeData?.treatmentDescription[locale],
+            }}
+          />
 
           <div className="flex gap-4 justify-center items-center flex-wrap max-w-[700px] mx-auto mt-6">
-            {treatments.map((treatment, idx: number) => (
-              <div
+            {treatmentData.map((treatment: any, idx: number) => (
+              <Link
+                href={treatment?.slug}
                 key={idx}
                 className="text-xs md:text-sm text-ayda-gray-dark font-medium flex gap-1 items-center"
               >
@@ -243,20 +188,20 @@ export default function Home() {
                   className="text-ayda-pink-dark"
                 />
                 <p className="text-center hover:text-ayda-pink-dark transition-colors duration-300 ease-in cursor-pointer">
-                  {treatment.name}
+                  {treatment?.title[locale]}
                 </p>
-              </div>
+              </Link>
             ))}
           </div>
 
-          <motion.button
-            whileTap={{ scale: 0.9 }}
+          <Link
+            href={"/communication"}
             className="bg-ayda-pink-dark px-5 md:px-8 py-2 md:py-4 rounded-full cursor-pointer hover:bg-ayda-blue transition-colors duration-300 ease-in mt-4 md:mt-6 flex items-center justify-center"
           >
             <span className="text-sm md:text-base text-ayda-white capitalize font-medium">
               {t("CONTACT_US")}
             </span>
-          </motion.button>
+          </Link>
         </div>
       </section>
 

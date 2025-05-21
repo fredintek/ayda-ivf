@@ -33,7 +33,7 @@ const DynamicContentRender = ({ sectionObj }: Props) => {
               dangerouslySetInnerHTML={{
                 __html: sectionObj?.disclaimer[locale],
               }}
-              className="text-ayda-black text-sm md:text-base capitalize font-medium"
+              className="text-ayda-black text-sm md:text-base capitalize font-medium text-center"
             />
           )}
 

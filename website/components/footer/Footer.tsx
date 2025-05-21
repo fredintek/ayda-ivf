@@ -1,6 +1,6 @@
 "use client";
 import Image from "next/image";
-import React from "react";
+import React, { useMemo } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faMap, faPhone, faLink } from "@fortawesome/free-solid-svg-icons";
 import {
@@ -10,12 +10,33 @@ import {
 } from "@fortawesome/free-brands-svg-icons";
 import { PoweredByNet } from "../icons/svg/icon";
 import { Link } from "@/i18n/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import {
+  useGetBasePagesQuery,
+  useGetPageByTypeQuery,
+} from "@/redux/api/pageApiSlice";
+import { PageTypeEnum } from "@/constants/enum";
 
 type Props = {};
 
 const Footer = (props: Props) => {
   const t = useTranslations();
+  const locale = useLocale();
+
+  // get home data
+  const { data: getPageByTypeHome } = useGetPageByTypeQuery(PageTypeEnum.HOME, {
+    refetchOnFocus: true,
+  });
+
+  const { data: basePagesData } = useGetBasePagesQuery(undefined, {
+    refetchOnFocus: true,
+  });
+
+  const homeData = useMemo(() => {
+    return getPageByTypeHome?.home;
+  }, [getPageByTypeHome?.home]);
+
+  if (!homeData || !basePagesData) return null;
   return (
     <footer className="mt-auto bg-ayda-blue pt-6 flex flex-col gap-4">
       {/* top */}
@@ -42,10 +63,12 @@ const Footer = (props: Props) => {
                   sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                 />
               </div>
-              <p className="text-center text-base text-ayda-gray-dark">
-                Martyr Erdoğan Yıldız St. No:5 Kızılay, Nicosia Northern Cyprus
-                (TRNC)
-              </p>
+              <p
+                className="text-center text-base text-ayda-gray-dark"
+                dangerouslySetInnerHTML={{
+                  __html: homeData?.address[locale],
+                }}
+              />
             </div>
           </div>
         </div>
@@ -69,7 +92,7 @@ const Footer = (props: Props) => {
                   href="#"
                   className="text-ayda-pink-light font-medium hover:text-ayda-pink-dark"
                 >
-                  +90 548 825 28 21
+                  {homeData?.phone}
                 </a>
               </p>
               <p className="text-base text-ayda-gray-dark capitalize">
@@ -78,28 +101,45 @@ const Footer = (props: Props) => {
                   href="#"
                   className="text-ayda-pink-light lowercase font-medium hover:text-ayda-pink-dark"
                 >
-                  info@aydaivf.com
+                  {homeData?.email}
                 </a>
               </p>
               <div className="flex items-center gap-2 justify-center">
-                <div className="w-10 h-10 cursor-pointer rounded-md bg-ayda-pink-dark p-2 hover:bg-ayda-blue transition-colors duration-300 ease-in flex justify-center items-center">
-                  <FontAwesomeIcon
-                    icon={faFacebookF}
-                    className="text-white text-2xl"
-                  />
-                </div>
-                <div className="w-10 h-10 cursor-pointer rounded-md bg-ayda-pink-dark p-2 hover:bg-ayda-blue transition-colors duration-300 ease-in flex justify-center items-center">
-                  <FontAwesomeIcon
-                    icon={faInstagram}
-                    className="text-white text-2xl"
-                  />
-                </div>
-                <div className="w-10 h-10 cursor-pointer rounded-md bg-ayda-pink-dark p-2 hover:bg-ayda-blue transition-colors duration-300 ease-in flex justify-center items-center">
-                  <FontAwesomeIcon
-                    icon={faYoutube}
-                    className="text-white text-2xl"
-                  />
-                </div>
+                {homeData?.facebook && (
+                  <a
+                    href={homeData?.facebook}
+                    className="w-10 h-10 cursor-pointer rounded-md bg-ayda-pink-dark p-2 hover:bg-ayda-blue transition-colors duration-300 ease-in flex justify-center items-center"
+                  >
+                    <FontAwesomeIcon
+                      icon={faFacebookF}
+                      className="text-white text-2xl"
+                    />
+                  </a>
+                )}
+
+                {homeData?.instagram && (
+                  <a
+                    href={homeData?.instagram}
+                    className="w-10 h-10 cursor-pointer rounded-md bg-ayda-pink-dark p-2 hover:bg-ayda-blue transition-colors duration-300 ease-in flex justify-center items-center"
+                  >
+                    <FontAwesomeIcon
+                      icon={faInstagram}
+                      className="text-white text-2xl"
+                    />
+                  </a>
+                )}
+
+                {homeData?.youtube && (
+                  <a
+                    href={homeData?.youtube}
+                    className="w-10 h-10 cursor-pointer rounded-md bg-ayda-pink-dark p-2 hover:bg-ayda-blue transition-colors duration-300 ease-in flex justify-center items-center"
+                  >
+                    <FontAwesomeIcon
+                      icon={faYoutube}
+                      className="text-white text-2xl"
+                    />
+                  </a>
+                )}
               </div>
             </div>
           </div>
@@ -118,24 +158,17 @@ const Footer = (props: Props) => {
               {t("QUICK_ACCESS")}
             </p>
             <div className="flex flex-col gap-2 items-center">
-              <Link
-                href={"#"}
-                className="text-base text-ayda-pink-light font-medium hover:text-ayda-pink-dark capitalize"
-              >
-                Home Page
-              </Link>
-              <Link
-                href={"#"}
-                className="text-base text-ayda-pink-light font-medium hover:text-ayda-pink-dark capitalize"
-              >
-                Trip
-              </Link>
-              <Link
-                href={"#"}
-                className="text-base text-ayda-pink-light font-medium hover:text-ayda-pink-dark capitalize"
-              >
-                FAQ
-              </Link>
+              {basePagesData?.data
+                ?.filter((item: any) => !(item?.subPages?.length > 0))
+                ?.map((obj: any, idx: number) => (
+                  <Link
+                    key={idx}
+                    href={obj?.type === PageTypeEnum.HOME ? "/" : obj.slug}
+                    className="text-base text-ayda-pink-light font-medium hover:text-ayda-pink-dark capitalize"
+                  >
+                    {obj?.title[locale]}
+                  </Link>
+                ))}
             </div>
           </div>
         </div>

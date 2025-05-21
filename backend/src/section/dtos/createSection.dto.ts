@@ -50,13 +50,13 @@ export class CreateSectionDto {
   @IsOptional()
   type?: SectionTypeEnum = SectionTypeEnum.DEFAULT;
 
-  @ValidateIf((o) => o.type !== SectionTypeEnum.FAQ)
+  // @ValidateIf((o) => o.type !== SectionTypeEnum.FAQ)
   @IsTranslatableText()
   @IsOptional()
   @Transform(transformJsonStringToObject)
   disclaimer?: TranslatableText;
 
-  @ValidateIf((o) => o.type !== SectionTypeEnum.FAQ)
+  // @ValidateIf((o) => o.type !== SectionTypeEnum.FAQ)
   @IsOptional()
   @Transform(transformJsonStringToObject)
   table?: TableDto;

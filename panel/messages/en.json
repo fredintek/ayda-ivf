@@ -108,5 +108,6 @@
   "DELETED_SUCCESSFULLY": "Deleted Successfully",
   "ROLE_RESTRICTION_MESSAGE": "You cannot perform this action",
   "DASHBOARD": "Dashboard",
-  "SUBTITLE": "Sub Title"
+  "SUBTITLE": "Sub Title",
+  "PROCESSING_FEE": "Processing Fee"
 }

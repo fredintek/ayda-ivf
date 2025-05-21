@@ -2,7 +2,6 @@ import apiSlice from ".";
 import { PaginateDto } from "./interfaces";
 
 export const userApiSlice = apiSlice.injectEndpoints({
-  overrideExisting: true,
   endpoints: (builder) => ({
     // Get All Users
     getAllUsers: builder.mutation<any, PaginateDto>({

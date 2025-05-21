@@ -1,7 +1,6 @@
 import apiSlice from ".";
 
 export const homeApiSlice = apiSlice.injectEndpoints({
-  overrideExisting: true,
   endpoints: (builder) => ({
     // update hero
     updateHero: builder.mutation({

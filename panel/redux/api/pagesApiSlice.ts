@@ -1,7 +1,6 @@
 import apiSlice from ".";
 
 export const pagesApiSlice = apiSlice.injectEndpoints({
-  overrideExisting: true,
   endpoints: (builder) => ({
     // get all pages
     getAllPages: builder.query({

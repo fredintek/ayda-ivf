@@ -108,5 +108,6 @@
   "DELETED_SUCCESSFULLY": "Başarıyla Silindi",
   "ROLE_RESTRICTION_MESSAGE": "Bu eylemi gerçekleştiremezsiniz",
   "DASHBOARD": "Panel",
-  "SUBTITLE": "Alt Başlık"
+  "SUBTITLE": "Alt Başlık",
+  "PROCESSING_FEE": "İşleme Ücreti"
 }
