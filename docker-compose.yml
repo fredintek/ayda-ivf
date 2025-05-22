@@ -1,0 +1,92 @@
+name: ayda-ivf
+services:
+  backend:
+    restart: unless-stopped
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      target: production
+    container_name: ayda-ivf-backend
+    ports:
+      - "5264:5264"
+    env_file:
+      - ./backend/.env.production
+    environment:
+      - DATABASE_HOST=mysql_db
+      - MYSQL_DATABASE=ayda-ivf
+    depends_on:
+      - mysql_db
+    volumes:
+      - backend-data:/usr/src/app/uploads
+    networks:
+      - ayda-ivf
+
+  panel:
+    restart: unless-stopped
+    build:
+      context: ./panel
+      dockerfile: Dockerfile
+      target: production
+    container_name: ayda-ivf-panel
+    ports:
+      - "6788:6788"
+    env_file:
+      - ./panel/.env.production
+    depends_on:
+      - backend
+    networks:
+      - ayda-ivf
+
+  website:
+    restart: unless-stopped
+    build:
+      context: ./website
+      dockerfile: Dockerfile
+      target: production
+    container_name: ayda-ivf-website
+    ports:
+      - "7776:7776"
+    env_file:
+      - ./website/.env.production
+    depends_on:
+      - backend
+    networks:
+      - ayda-ivf
+
+  mysql_db:
+    image: mysql:8.0
+    restart: unless-stopped
+    ports: 
+      - "3818:3306"
+    container_name: ayda-ivf-mysql
+    env_file:
+      - ./backend/.env.production
+    environment:
+      - MYSQL_DATABASE=ayda-ivf
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./backend/seeders/ayda-ivf.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks:
+      - ayda-ivf
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: island_green-phpmyadmin
+    restart: always
+    depends_on:
+      - mysql_db
+    ports:
+      - "8891:80"
+    environment:
+      - PMA_HOST=mysql_db
+      - MYSQL_ROOT_PASSWORD=aydaivf
+    networks:
+      - ayda-ivf
+
+networks:
+  ayda-ivf:
+    driver: bridge
+
+volumes:
+  db_data:
+  backend-data:

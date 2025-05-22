@@ -1,7 +1,9 @@
-import { redirect } from "@/i18n/navigation";
+"use client";
 import { useLocale } from "next-intl";
+import { useRouter } from "next/navigation";
 
-export default function LocaleRedirect() {
-  const locale = useLocale(); // If params is a promise, it will be resolved here
-  redirect({ href: `/dashboard/analytics`, locale });
+export default async function Page() {
+  const locale = useLocale();
+  const router = useRouter();
+  return router.replace(`/${locale}/dashboard/analytics`);
 }

@@ -35,8 +35,10 @@ const NODE_ENV_FILE = process.env.NODE_ENV ?? 'development';
       imports: [ConfigModule],
       useFactory: (configService: ConfigService) => ({
         type: 'mysql',
-        autoLoadEntities: true,
-        synchronize: true,
+        autoLoadEntities: Boolean(
+          configService.get('dbConfig.autoLoadEntities'),
+        ),
+        synchronize: Boolean(configService.get('dbConfig.autoSync')),
         host: configService.get<string>('dbConfig.host'),
         port: +configService.get('dbConfig.port'),
         username: configService.get('dbConfig.username'),
