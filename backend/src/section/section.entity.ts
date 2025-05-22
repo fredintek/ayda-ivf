@@ -57,7 +57,7 @@ export class Section {
   @Column({
     type: 'json',
     nullable: true,
-    transformer: SafeJsonTransformer,
+    // transformer: SafeJsonTransformer,
   })
   table?: {
     headers: TranslatableText[];

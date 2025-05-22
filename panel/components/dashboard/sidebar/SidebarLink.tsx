@@ -20,6 +20,7 @@ const SidebarLink = ({
   const t = useTranslations();
 
   const isOpen = data.slug === activeSidebarLink;
+  const Icon = data.icon;
 
   const handleLinkClick = () => {
     setActiveSidebarLink(isOpen ? "" : data.slug);
@@ -35,8 +36,9 @@ const SidebarLink = ({
           pathname.startsWith(data.slug)
             ? "text-ayda-pink-dark"
             : "text-ayda-black"
-        }  flex items-center justify-between cursor-pointer hover:text-ayda-pink-dark transition-colors duration-300 ease-in`}
+        }  flex items-center gap-4 cursor-pointer hover:text-ayda-pink-dark transition-colors duration-300 ease-in`}
       >
+        <Icon />
         <p>{t(data.name)}</p>
       </motion.div>
     </div>
