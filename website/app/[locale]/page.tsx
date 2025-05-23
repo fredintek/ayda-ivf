@@ -111,6 +111,7 @@ export default function Home() {
               className="w-full max-w-[400px] lg:max-w-none aspect-square relative"
             >
               <Image
+                unoptimized
                 style={{ filter: "drop-shadow(0px 4px 4px black)" }}
                 fill
                 src={`${process.env.NEXT_PUBLIC_API_UPLOADS}${homeData?.welcomeImages[0]}`}

@@ -340,11 +340,6 @@ const page = (props: Props) => {
             setTargetUser(null);
             form.resetFields();
           }}
-          onClose={() => {
-            setIsModalOpen(false);
-            setTargetUser(null);
-            form.resetFields();
-          }}
           open={isModalOpen}
           footer={null}
         >

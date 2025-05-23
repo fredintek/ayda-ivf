@@ -179,6 +179,7 @@ const Welcome = ({ defaultData, getPageByTypeFn }: Props) => {
                 priority
                 sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                 className="w-full h-full object-fill"
+                unoptimized
               />
               {/* <Popconfirm
                 title={t("ARE_YOU_SURE")}

@@ -15,6 +15,7 @@ const DynamicContentRender = ({ sectionObj }: Props) => {
         {sectionObj?.image && sectionObj?.image?.length > 0 && (
           <div className="lg:flex-[0.35] shrink-0 w-full max-w-[600px] lg:min-w-[300px] aspect-video lg:aspect-square relative">
             <Image
+              unoptimized
               fill
               src={`${process.env.NEXT_PUBLIC_API_UPLOADS}${sectionObj?.image[0]}`}
               alt="ayda-ceo"

@@ -76,11 +76,6 @@ const EditPageForm = ({ isFormOpen, setIsFormOpenActions }: Props) => {
         setIsFormOpenActions.setRecord(null);
         form.resetFields();
       }}
-      onClose={() => {
-        setIsFormOpenActions.setIsFormOpen(false);
-        setIsFormOpenActions.setRecord(null);
-        form.resetFields();
-      }}
       open={isFormOpen}
       footer={null}
     >

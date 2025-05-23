@@ -29,7 +29,7 @@ services:
       target: production
     container_name: ayda-ivf-panel
     ports:
-      - "6788:6788"
+      - "6788:6787"
     env_file:
       - ./panel/.env.production
     depends_on:
@@ -45,7 +45,7 @@ services:
       target: production
     container_name: ayda-ivf-website
     ports:
-      - "7776:7776"
+      - "7776:7777"
     env_file:
       - ./website/.env.production
     depends_on:

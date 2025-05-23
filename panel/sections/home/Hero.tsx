@@ -150,6 +150,7 @@ const Hero = ({ defaultData, getPageByTypeFn }: Props) => {
               className="relative h-[200px] lg:h-[250px] aspect-square shadow-card-1 bg-gray-300"
             >
               <Image
+                unoptimized
                 src={`${process.env.NEXT_PUBLIC_API_UPLOADS}${img}`}
                 alt="hero-image"
                 fill

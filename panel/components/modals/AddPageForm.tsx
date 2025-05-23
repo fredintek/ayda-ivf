@@ -73,10 +73,6 @@ const AddPageForm = ({ isFormOpen, setIsFormOpen, subPages = [] }: Props) => {
         setIsFormOpen(false);
         form.resetFields();
       }}
-      onClose={() => {
-        setIsFormOpen(false);
-        form.resetFields();
-      }}
       open={isFormOpen}
       footer={null}
       centered
