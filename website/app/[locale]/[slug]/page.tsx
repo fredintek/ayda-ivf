@@ -1,22 +1,36 @@
-"use client";
 import PageLayout from "@/components/pages/PageLayout";
-import { useGetPageBySlugQuery } from "@/redux/api/pageApiSlice";
-import { useParams } from "next/navigation";
-import React from "react";
+import { getPageBySlug } from "@/utils/helpers";
+import { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
+import { notFound } from "next/navigation";
 
-type Props = {};
-
-const page = (props: Props) => {
-  const params = useParams();
-  const { data: getPageBySlug } = useGetPageBySlugQuery(params?.slug as string);
-
-  //   console.log("getPageBySlug", getPageBySlug);
-  if (!getPageBySlug) return null;
-  return (
-    <>
-      <PageLayout pageData={getPageBySlug} />
-    </>
-  );
+type Props = {
+  params: {
+    slug: string;
+    locale: string;
+  };
 };
 
-export default page;
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const locale = (await params)?.locale;
+  const slug = (await params)?.slug;
+  const t = await getTranslations({ locale });
+  const page = await getPageBySlug(slug);
+
+  if (!page) return {};
+
+  return {
+    title: page.title[locale] || t("DEFAULT_META_TITLE"),
+  };
+}
+
+export default async function Page({ params }: Props) {
+  const slug = (await params)?.slug;
+  const page = await getPageBySlug(slug);
+  if (!page) notFound();
+  return (
+    <>
+      <PageLayout pageData={page} />
+    </>
+  );
+}
