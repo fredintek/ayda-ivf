@@ -4,16 +4,12 @@ import { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 
-type Props = {
-  params: {
-    slug: string;
-    locale: string;
-  };
-};
-
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const locale = (await params)?.locale;
-  const slug = (await params)?.slug;
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string; locale: string }>;
+}): Promise<Metadata> {
+  const { locale, slug } = await params;
   const t = await getTranslations({ locale });
   const page = await getPageBySlug(slug);
 
@@ -24,8 +20,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function Page({ params }: Props) {
-  const slug = (await params)?.slug;
+export default async function Page({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
   const page = await getPageBySlug(slug);
   if (!page) notFound();
   return (

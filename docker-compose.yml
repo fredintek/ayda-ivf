@@ -8,7 +8,7 @@ services:
       target: production
     container_name: ayda-ivf-backend
     ports:
-      - "5264:5264"
+      - "5262:5262"
     env_file:
       - ./backend/.env.production
     environment:

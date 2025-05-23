@@ -8,7 +8,7 @@ import type { Metadata } from "next";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { routing } from "@/i18n/routing";
 import { notFound } from "next/navigation";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import AppWrapper from "@/components/appWrapper/AppWrapper";
 
 const latoFont = Lato({
@@ -17,10 +17,49 @@ const latoFont = Lato({
   weight: ["400", "100", "300", "700", "900"],
 });
 
-export const metadata: Metadata = {
-  title: "Aydaivf",
-  description: "Aydaivf",
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: { locale: string };
+}): Promise<Metadata> {
+  const locale = (await params).locale;
+  const t = await getTranslations({ locale });
+
+  return {
+    title: {
+      default: t("DEFAULT_META_TITLE"),
+      template: `%s | ${t("DEFAULT_META_TITLE")}`,
+    },
+    description: t("META_DESCRIPTION"),
+    keywords: ["ivf", "home", "anasayfa", "ayda", "kktc", "tupbebek", "cms"],
+    authors: [
+      {
+        name: "Near East Technology Team",
+        url: "https://neareasttechnology.com/",
+      },
+    ],
+    creator: "Near East Technology",
+    metadataBase: new URL("https://www.aydaivf.com"),
+    openGraph: {
+      title: t("DEFAULT_META_TITLE"),
+      description: t("META_DESCRIPTION"),
+      url: "https://www.aydaivf.com",
+      siteName: t("DEFAULT_META_TITLE"),
+      images: [
+        {
+          url: "/og-ayda.png",
+          width: 1200,
+          height: 630,
+          alt: "Ayda IVF Image",
+        },
+      ],
+      type: "website",
+    },
+    icons: {
+      icon: "/favicon.ico",
+    },
+  };
+}
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));

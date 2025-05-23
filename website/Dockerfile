@@ -7,6 +7,7 @@ RUN npm install
 # set env variables for development
 ENV NEXT_PUBLIC_BASE_URL=http://localhost:5262
 ENV NEXT_PUBLIC_API_UPLOADS=http://localhost:5262/uploads/
+ENV NEXT_PUBLIC_BASE_URL_DOCKER=http://backend:5262
 
 # set env variables for production
 # ENV NEXT_PUBLIC_BASE_URL=

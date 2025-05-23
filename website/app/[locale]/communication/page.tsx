@@ -2,14 +2,12 @@ import { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import CommunicationClient from "./Communication";
 
-type Props = {
-  params: {
-    locale: string;
-  };
-};
-
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const locale = (await params).locale;
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
   const t = await getTranslations({ locale });
 
   return {
