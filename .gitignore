@@ -93,6 +93,9 @@
 /backend/node_modules
 /backend/build
 
+# seeders
+/backend/seeders
+
 # Logs
 /backend/logs
 /backend/*.log
