@@ -20,6 +20,7 @@ FROM node:22 AS production
 WORKDIR /usr/src/app
 COPY --from=builder /usr/src/app/dist ./dist
 COPY --from=builder /usr/src/app/uploads ./uploads
+COPY --from=builder /usr/src/app/templates ./templates
 COPY --from=builder /usr/src/app/node_modules ./node_modules
 COPY --from=builder /usr/src/app/package.json ./package.json
 EXPOSE 5264

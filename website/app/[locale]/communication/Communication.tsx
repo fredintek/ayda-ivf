@@ -1,9 +1,13 @@
 "use client";
-import React from "react";
+import React, { useEffect } from "react";
 import { ConfigProvider, Form, Input, Select } from "antd";
 import TextArea from "antd/es/input/TextArea";
 import { motion } from "framer-motion";
 import { useTranslations } from "next-intl";
+import { useSendContactUsMutation } from "@/redux/api/mailApiSlice";
+import toast from "react-hot-toast";
+import { getErrorMessage } from "@/utils/helpers";
+import LoadingSpinner from "@/components/LoadingSpinner";
 
 type Props = {};
 
@@ -11,9 +15,35 @@ const CommunicationClient = (props: Props) => {
   const [form] = Form.useForm();
   const t = useTranslations();
 
-  const handleSubmit = (values: any) => {
-    console.log("values", values);
+  const [
+    contactUsFn,
+    {
+      isLoading: contactUsIsLoading,
+      isError: contactUsIsError,
+      isSuccess: contactUsIsSuccess,
+      error: contactUsError,
+    },
+  ] = useSendContactUsMutation();
+
+  const handleSubmit = async (values: any) => {
+    try {
+      await contactUsFn(values).unwrap();
+    } catch (error) {
+      console.error(error);
+    }
   };
+
+  useEffect(() => {
+    if (contactUsIsSuccess) {
+      toast.success(t("SENT_SUCCESSFULLY"));
+      form.resetFields();
+    }
+
+    if (contactUsIsError) {
+      const error = contactUsError as any;
+      toast.error(getErrorMessage(error));
+    }
+  }, [contactUsIsSuccess, contactUsIsError, contactUsError]);
 
   return (
     <div className="">
@@ -178,11 +208,12 @@ const CommunicationClient = (props: Props) => {
             <motion.button
               onClick={() => form.submit()}
               whileTap={{ scale: 0.9 }}
-              className="mx-auto bg-ayda-pink-dark px-5 md:px-8 py-2 md:py-4 rounded-full cursor-pointer lg:hover:bg-ayda-blue transition-colors duration-300 ease-in mt-4 md:mt-6 flex items-center justify-center"
+              className="mx-auto bg-ayda-pink-dark px-5 md:px-8 py-2 md:py-4 rounded-full cursor-pointer lg:hover:bg-ayda-blue transition-colors duration-300 ease-in mt-4 md:mt-6 flex items-center justify-center gap-2"
             >
-              <span className="text-sm md:text-base text-ayda-white capitalize font-medium">
+              <p className="text-sm md:text-base text-ayda-white capitalize font-medium">
                 {t("MESSAGE")}
-              </span>
+              </p>
+              {contactUsIsLoading && <LoadingSpinner />}
             </motion.button>
           </Form>
         </ConfigProvider>

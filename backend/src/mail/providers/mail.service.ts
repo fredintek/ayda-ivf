@@ -1,6 +1,8 @@
 import { MailerService } from '@nestjs-modules/mailer';
-import { Injectable } from '@nestjs/common';
+import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { User } from 'src/user/user.entity';
+import { ContactUsDto } from '../dtos/ContactUsDto.dto';
+import { ConfigService } from '@nestjs/config';
 
 @Injectable()
 export class MailService {
@@ -9,6 +11,11 @@ export class MailService {
      * Injecting MailerService
      */
     private mailerService: MailerService,
+
+    /**
+     * Injecting MailerService
+     */
+    private readonly configService: ConfigService,
   ) {}
 
   /**
@@ -36,43 +43,26 @@ export class MailService {
   }
 
   /**
-   * send user register to news letter
+   * send contact us email
    */
-  public async recievedNewsletter(email: string) {
+  private async contactUs(user: ContactUsDto) {
     await this.mailerService.sendMail({
-      to: 'info@islandgreenconstruction.com',
-      subject: 'Welcome to Our Newsletter!',
-      template: './newsletter-recieved',
-    });
-  }
-
-  /**
-   * send career application recieved email
-   */
-  public async recievedCareerApplication(user: {
-    email: string;
-    name: string;
-  }) {
-    await this.mailerService.sendMail({
-      to: 'info@islandgreenconstruction.com',
-      subject: 'Application Received',
-      template: './career-application-recieved',
+      to: this.configService.get('mail.toEmail'),
+      subject: 'Contact Us <AydaIVF>',
+      template: './contact-us',
       context: { user },
     });
   }
 
-  /**
-   * send consultation request recieved email
-   */
-  public async consultationRequestRecieved(user: {
-    email: string;
-    name: string;
-  }) {
-    await this.mailerService.sendMail({
-      to: 'info@islandgreenconstruction.com',
-      subject: 'Your Consultation Request is Received',
-      template: './consultation-request-recieved',
-      context: { user },
-    });
+  public async sendContactUs(user: ContactUsDto) {
+    try {
+      await this.contactUs(user);
+      return {
+        message: 'Email sent successfully!',
+      };
+    } catch (error) {
+      console.log('contact us email error: ', error);
+      throw new InternalServerErrorException('Email transfer failed');
+    }
   }
 }

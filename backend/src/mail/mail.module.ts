@@ -7,6 +7,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MailerModule } from '@nestjs-modules/mailer';
 import { PugAdapter } from '@nestjs-modules/mailer/dist/adapters/pug.adapter';
 import { cwd } from 'process';
+import { MailController } from './mail.controller';
 
 @Module({
   providers: [MailService],
@@ -28,7 +29,7 @@ import { cwd } from 'process';
           from: `Ayda IVF <${configService.get('mail.fromEmail')}>`,
         },
         template: {
-          dir: join(cwd(), 'src', 'mail', 'templates'),
+          dir: join(cwd(), 'templates', 'emails'),
           adapter: new PugAdapter({ inlineCssEnabled: true }),
           options: {
             strict: false,
@@ -39,5 +40,6 @@ import { cwd } from 'process';
     TypeOrmModule.forFeature([User]),
   ],
   exports: [MailService],
+  controllers: [MailController],
 })
 export class MailModule {}

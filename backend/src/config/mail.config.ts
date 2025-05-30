@@ -6,5 +6,6 @@ export default registerAs('mail', () => ({
   mailUsername: process.env.MAIL_USERNAME,
   mailPassword: process.env.MAIL_PASSWORD,
   fromEmail: process.env.FROM_EMAIL,
+  toEmail: process.env.TO_EMAIL,
   mailSecure: process.env.SMTP_SECURE,
 }));
