@@ -139,7 +139,10 @@ const Navbar = (props: Props) => {
       {/* desktop version */}
       <div className="container h-full flex items-center justify-between">
         {/* left */}
-        <Link href="/" className="relative w-[125px] h-[65px]">
+        <Link
+          href="/"
+          className="relative w-[125px] h-[65px] aydalogo transition-all ease-in duration-300"
+        >
           <Image
             src="/images/ayda-logo.png"
             fill

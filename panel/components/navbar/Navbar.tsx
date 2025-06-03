@@ -49,7 +49,7 @@ const Navbar = (props: Props) => {
         {/* left */}
         <Link
           href="/dashboard/analytics"
-          className="relative w-[80px] h-[40px] md:w-[125px] md:h-[65px]"
+          className="relative w-[80px] h-[40px] md:w-[125px] md:h-[65px] aydalogo transition-all ease-in duration-300"
         >
           <Image
             src="/images/ayda-logo.png"

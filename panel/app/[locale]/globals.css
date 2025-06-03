@@ -33,6 +33,10 @@ b, strong {
   margin: 0 auto;
 }
 
+.aydalogo:hover{
+  filter: contrast(2.5);
+}
+
 /* Scrollbar main track */
 ::-webkit-scrollbar {
   width: 4px;
